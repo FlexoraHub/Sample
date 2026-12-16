@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Bus Attendance & Report Management</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/sections/dashboard.css">
+<link rel="stylesheet" href="css/sections/buses.css">
+<link rel="stylesheet" href="css/sections/studentsReport.css">
+<link rel="stylesheet" href="css/sections/daily.css">
+<link rel="stylesheet" href="css/sections/monthly.css">
+<link rel="stylesheet" href="css/sections/holidays.css">
+<link rel="stylesheet" href="css/sections/adminControls.css">
+</head>
+<body>
+<header>
+ <div class="brand-lockup">
+  <div class="logo-banner-box" id="brandMarkBox"><img id="headerLogoImg" src="kitlogo.png" alt="Kangeyam Institute of Technology" onerror="this.style.display='none';document.getElementById('brandEmoji').style.display='inline';"><span id="brandEmoji" style="display:none;font-size:20px;color:#123B70;font-weight:900;">🚌</span></div>
+  <div>
+   <h1 id="mainHeaderTitle">Kangeyam Institute of Technology</h1>
+   <p>Admin Control Panel</p>
+  </div>
+ </div>
+ <div id="headerUser">
+  <button type="button" class="secondary sm mobile-nav-toggle" onclick="toggleSidebar()">☰ Menu</button>
+  <span id="who">Admin / Manager</span>
+  <button class="secondary sm" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<div id="sideBackdrop" class="side-backdrop hidden" onclick="toggleSidebar(false)"></div>
+<div class="app-shell">
+ <aside id="adminSidebar" class="sidebar no-print">
+  <button type="button" class="side-item active" data-tab="dashboard" onclick="showTab('dashboard');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🎓</span><span>Dashboard</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="buses" onclick="showTab('buses');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🚌</span><span>Manage Buses</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="studentsReport" onclick="showTab('studentsReport');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">👥</span><span>Students Report</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="daily" onclick="showTab('daily');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">📋</span><span>Daily Reports</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="monthly" onclick="showTab('monthly');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">📊</span><span>Monthly Reports</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="holidays" onclick="showTab('holidays');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">🏖️</span><span>Mark Campus Holidays</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="adminControls" onclick="showTab('adminControls');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">⚙️</span><span>Admin Controls</span></span>
+   <span class="side-chev">›</span>
+  </button>
+ </aside>
+
+ <main class="app-content">
+  <div id="todayHolidayAlert" class="notice holiday hidden no-print"></div>
+
+ <!-- 1. DASHBOARD TAB -->
+ <div id="adminSectionsHost"></div>
+
+ <!-- 2. MANAGE BUSES TAB (3 Switchable Sub-Views: Manage Bus & Incharge | View All Buses | Changes) -->
+ <!-- Loaded from sections/buses.html -->
+
+ <!-- 3. STUDENTS REPORT TAB -->
+ <!-- Loaded from sections/studentsReport.html -->
+
+ <!-- 4. DAILY REPORTS TAB (Clean layout matching Monthly Reports — no Web App URL box shown) -->
+ <!-- Loaded from sections/daily.html -->
+
+ <!-- 5. MONTHLY REPORTS TAB -->
+ <!-- Loaded from sections/monthly.html -->
+
+ <!-- 6. MARK CAMPUS HOLIDAYS TAB -->
+ <!-- Loaded from sections/holidays.html -->
+
+ <!-- 7. ADMIN CONTROLS TAB -->
+ <!-- Loaded from sections/adminControls.html -->
+ </main>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+ <div class="modal" id="modalContent"></div>
+</div>
+
+<footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
+
+<script src="js/admin.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+
+<script src="js/section-loader.js"></script>
+</body>
+</html>

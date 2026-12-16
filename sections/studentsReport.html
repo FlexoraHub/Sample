@@ -1,0 +1,110 @@
+<!-- studentsReport section -->
+<section id="tab-studentsReport" class="tab-panel hidden">
+  <div class="row">
+   <h2>Overall Students Report (All Buses & Section-Wise)</h2>
+   <div class="actions no-print">
+    <button class="success sm" onclick="downloadAdminStudentReportExcel()">⬇ Download Student Report (Excel)</button>
+    <button class="secondary sm" onclick="toggleAllAccordions(true)">Expand All Buses</button>
+    <button class="secondary sm" onclick="toggleAllAccordions(false)">Collapse All</button>
+   </div>
+  </div>
+
+  <div class="grid-2 no-print">
+   <div class="panel">
+    <h3>Add Student Manually to a Bus</h3>
+    <div class="grid">
+     <div>
+      <label>Select Bus</label>
+      <select id="studentBus" onchange="previewNextAdminStuId();clearAdminBulkPreview();"></select>
+     </div>
+     <div>
+      <label>Auto Student ID</label>
+      <input id="adminAutoStuId" readonly style="background:#f3f6fa;font-weight:800;color:var(--navy)">
+     </div>
+     <div>
+      <label>Student Name</label>
+      <input id="studentName" placeholder="e.g. Rohith">
+     </div>
+     <div>
+      <label>Year of Study</label>
+      <select id="studentYear">
+       <option value="I Year">I Year</option>
+       <option value="II Year">II Year</option>
+       <option value="III Year">III Year</option>
+       <option value="IV Year">IV Year</option>
+      </select>
+     </div>
+     <div>
+      <label>Boarding Point (Stop)</label>
+      <input id="studentStop" placeholder="e.g. Chettipalayam">
+     </div>
+     <div>
+      <label>Email ID / Mobile Number</label>
+      <input id="studentContact" placeholder="e.g. rohith@mail.com">
+     </div>
+    </div>
+    <button onclick="addStudent()">+ Add Student to Bus</button>
+   </div>
+
+   <div class="panel">
+    <h3>📥 Bulk Student Entry (Import Google Form Excel / CSV)</h3>
+    <div class="notice" style="margin-bottom:12px">
+     Select the target bus above and upload the Google Form exported Excel (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>). Rows will auto-sort A→Z by <b>Boarding Point</b> and generate sequential IDs like <code>BUS_110_001</code>.
+    </div>
+    <label>Choose Excel / CSV File</label>
+    <input type="file" id="adminExcelInput" accept=".xlsx,.xls,.csv" onchange="handleAdminExcelUpload(event)">
+    <div class="actions">
+     <button class="secondary sm" onclick="downloadSampleStudentTemplate()">⬇ Download Sample Excel Format</button>
+    </div>
+   </div>
+  </div>
+
+  <div id="adminBulkPreviewPanel" class="panel hidden no-print" style="border:2px solid #2865A6">
+   <div class="row">
+    <h3>📋 Excel Import Preview & Edit (<span id="adminBulkCount">0</span> Students — Sorted Stop-Wise A→Z)</h3>
+    <div class="actions">
+     <button class="secondary sm" onclick="clearAdminBulkPreview()">Cancel Import</button>
+     <button class="success sm" onclick="saveAdminBulkStudents()">✅ Save & Import All Students</button>
+    </div>
+   </div>
+
+   <div class="grid" style="background:#f3f6fa;padding:12px;border-radius:12px;margin:12px 0">
+    <div>
+     <label>Find Misspelled Boarding Point</label>
+     <select id="adminFindStopSelect"></select>
+    </div>
+    <div>
+     <label>Replace With Correct Boarding Point Name</label>
+     <input id="adminReplaceStopInput" style="margin:0" placeholder="e.g. Chettipalayam">
+    </div>
+    <div style="display:flex;align-items:flex-end">
+     <button class="secondary" style="width:100%" onclick="bulkRenameAdminStop()">✏️ Fix Boarding Point & Re-Sort</button>
+    </div>
+   </div>
+
+   <div id="adminBulkPreviewTable"></div>
+  </div>
+
+  <div class="panel no-print" style="padding:15px 18px">
+   <div class="grid">
+    <div>
+     <label>Filter by Bus Section</label>
+     <select id="stuReportBusFilter" onchange="renderStudentsReport()">
+      <option value="all">All Buses (Section-Wise List)</option>
+     </select>
+    </div>
+    <div>
+     <label>Search Student Name / ID / Year / Boarding Point</label>
+     <input id="stuReportSearch" placeholder="Type name, ID, year, or stop..." oninput="renderStudentsReport()">
+    </div>
+   </div>
+  </div>
+
+  <div>
+   <div class="grid" style="margin-bottom:16px">
+    <div class="stat"><b id="srTotalBuses">0</b><span>Total Buses</span></div>
+    <div class="stat"><b id="srTotalStudents">0</b><span>Overall Registered Students</span></div>
+   </div>
+   <div id="busSectionAccordions"></div>
+  </div>
+ </section>

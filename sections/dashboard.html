@@ -1,0 +1,24 @@
+<!-- dashboard section -->
+<section id="tab-dashboard" class="tab-panel">
+  <div class="row">
+   <h2>Admin Dashboard</h2>
+   <div class="actions no-print">
+    <input type="date" id="dashDate" style="margin:0;width:auto;padding:8px 12px" onchange="renderDashboard()">
+    <button class="secondary sm" onclick="syncLatestFromCloud()">🔄 Sync Live Data</button>
+   </div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+   <div class="stat"><b id="busCount">0</b><span>Total Buses</span></div>
+   <div class="stat"><b id="totalStudentDash">0</b><span>Total Students</span></div>
+   <div class="stat"><b id="todayPresent">0</b><span>Students Present Today</span></div>
+   <div class="stat"><b id="todayAbsent">0</b><span>Students Absent Today</span></div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+   <div class="row">
+    <h3>Bus Route & Incharge Overview</h3>
+    <span class="muted" id="todayLabel"></span>
+   </div>
+   <div id="dashBusDirectoryTable"></div>
+  </div>
+ </section>

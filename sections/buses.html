@@ -1,0 +1,68 @@
+<!-- buses section -->
+<section id="tab-buses" class="tab-panel hidden">
+  <div class="row" style="margin-bottom:14px">
+   <h2 style="margin:0">Manage Buses & Incharges</h2>
+   <div class="tabs no-print" style="margin:0;padding:5px">
+    <button class="active sm" id="busSubBtn-manage" onclick="showBusSubView('manage')">🚌 Manage Bus & Incharge</button>
+    <button class="sm" id="busSubBtn-viewAll" onclick="showBusSubView('viewAll')">📋 View All Buses (<span id="regBusTotal">0</span>)</button>
+    <button class="sm" id="busSubBtn-changes" onclick="showBusSubView('changes')">🕒 Changes (<span id="busChangesCount">0</span>)</button>
+   </div>
+  </div>
+
+  <!-- SUB-PAGE 1: MANAGE BUS & INCHARGE (ADD / EDIT / DRIVER) -->
+  <div id="busSubView-manage">
+   <div class="grid-2">
+    <div class="panel" style="border-top:3px solid #2865A6">
+     <h3>Add a Bus & Set Incharge Login</h3>
+     <label>Bus Number / Name</label>
+     <input id="busName" placeholder="e.g. TN30AB9010">
+     <label>Route Number (Used for Student ID Series e.g. 110 → BUS_110_001)</label>
+     <input id="busRouteNo" placeholder="e.g. 110">
+     <label>Route Name</label>
+     <input id="busRoute" placeholder="e.g. TIRUPPUR">
+     <label>Assigned Bus Incharge Name</label>
+     <input id="inName" placeholder="Incharge Name">
+     <label>Incharge Bus Username</label>
+     <input id="inUser" placeholder="e.g. bus110">
+     <label>Incharge Password</label>
+     <input id="inPass" placeholder="Set Password">
+     <button onclick="addBus()">Save Bus & Incharge</button>
+    </div>
+
+    <div class="panel" style="border-top:3px solid #16845b">
+     <h3>Add a Driver to a Bus</h3>
+     <label>Select Bus</label>
+     <select id="driverBus"></select>
+     <label>Driver Name</label>
+     <input id="driverName" placeholder="Driver Full Name">
+     <button onclick="addDriver()">Add Driver</button>
+     <p class="muted">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
+    </div>
+   </div>
+  </div>
+
+  <!-- SUB-PAGE 2: VIEW ALL BUSES -->
+  <div id="busSubView-viewAll" class="hidden">
+   <div class="panel" style="border-top:3px solid #16845b">
+    <div class="row">
+     <h3>Registered Buses / View All Buses</h3>
+     <span class="muted">Live synced with Bus Incharge edits • View, Edit, or Delete any bus record</span>
+    </div>
+    <div id="busTable"></div>
+   </div>
+  </div>
+
+  <!-- SUB-PAGE 3: CHANGES (TIMESTAMPED INCHARGE MODIFICATIONS) -->
+  <div id="busSubView-changes" class="hidden">
+   <div class="panel" style="border-top:3px solid #d97706">
+    <div class="row">
+     <h3>🕒 Incharge Modification & Change History (Timestamped)</h3>
+     <div class="actions no-print">
+      <span class="muted">Tracks when a Bus Incharge modified bus details or student roster</span>
+      <button class="danger sm" onclick="clearAllInchargeHistory()">🗑️ Clear History</button>
+     </div>
+    </div>
+    <div id="inchargeAuditLogTable"></div>
+   </div>
+  </div>
+ </section>
