@@ -5,14 +5,563 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard — Bus Attendance & Report Management</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="css/admin.css">
-<link rel="stylesheet" href="css/sections/dashboard.css">
-<link rel="stylesheet" href="css/sections/buses.css">
-<link rel="stylesheet" href="css/sections/studentsReport.css">
-<link rel="stylesheet" href="css/sections/daily.css">
-<link rel="stylesheet" href="css/sections/monthly.css">
-<link rel="stylesheet" href="css/sections/holidays.css">
-<link rel="stylesheet" href="css/sections/adminControls.css">
+<style>
+:root{
+  --navy:#123B70;
+  --navy-2:#194A83;
+  --blue:#2865A6;
+  --orange:#2865A6;
+  --orange-soft:#EAF2FC;
+  --light:#f4f6fa;
+  --ink:#172238;
+  --muted:#68758b;
+  --line:#e3e8f0;
+  --green:#16845b;
+  --red:#c24141;
+  --amber:#b45309;
+  --surface:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(40,101,166,.07),transparent 32rem),
+    linear-gradient(180deg,#f8fbff 0%,#edf3fa 100%);
+  color:var(--ink);
+}
+header{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(112deg,#10345F 0%,#174A83 68%,#2365A3 100%);
+  color:white;
+  padding:23px clamp(16px,4vw,42px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  box-shadow:0 8px 28px rgba(16,27,53,.18);
+  border-bottom:4px solid #8DB7E6;
+}
+header:after{
+  content:"";
+  position:absolute;
+  width:280px;height:280px;
+  right:8%;top:-205px;
+  border:34px solid rgba(141,183,230,.16);
+  border-radius:50%;
+  pointer-events:none;
+}
+header h1{font-size:clamp(19px,2.4vw,25px);letter-spacing:-.45px;margin:0;font-weight:800}
+header p{margin:6px 0 0;color:#c8d4e5;font-size:12px;letter-spacing:.2px}
+.brand-lockup{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.brand-mark{
+  width:46px;height:46px;flex:0 0 46px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#FFFFFF,#DCEBFA);
+  color:#123B70;font-weight:950;font-size:16px;
+  box-shadow:0 7px 18px rgba(20,68,120,.16);
+  border:1px solid rgba(255,255,255,.25)
+}
+#headerUser{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+#who{color:#e6edf7;font-size:13px;font-weight:600}
+button,.btn{
+  border:0;border-radius:10px;padding:11px 16px;
+  background:linear-gradient(135deg,#2865A6,#174A83);
+  color:#FFFFFF;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 12px rgba(30,91,151,.18);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  font-size:13px;
+}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(30,91,151,.24);filter:saturate(1.05)}
+button.secondary{background:#e9eef6;color:#243550;box-shadow:none;border:1px solid #dce4ef}
+button.danger{background:#b93838;color:white}
+button.warn{background:#d97706;color:white}
+button.success{background:linear-gradient(135deg,#16845b,#0f6343);color:white}
+button.sm{padding:6px 10px;font-size:11px;border-radius:8px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.app-shell{
+  display:flex;
+  min-height:calc(100vh - 96px);
+  position:relative;
+}
+aside.sidebar{
+  width:255px;
+  flex:0 0 255px;
+  background:linear-gradient(180deg,#eef4fb 0%,#e7eff9 100%);
+  border-right:1px solid #d5e0ee;
+  padding:14px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.side-item{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:10px;
+  border:0;
+  background:transparent;
+  color:#172238;
+  font-weight:700;
+  font-size:13.5px;
+  cursor:pointer;
+  box-shadow:none;
+  text-align:left;
+}
+.side-item:hover{
+  background:rgba(40,101,166,.08);
+  transform:none;
+  box-shadow:none;
+}
+.side-item.active{
+  background:#dce9f8;
+  color:#174A83;
+  font-weight:850;
+}
+.side-left{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+.side-ico{
+  color:#2865A6;
+  font-size:15px;
+  width:20px;
+  text-align:center;
+  flex:0 0 20px;
+}
+.side-chev{
+  color:#47566e;
+  font-size:14px;
+  font-weight:700;
+}
+.mobile-nav-toggle{
+  display:none;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  font-size:12px;
+}
+.app-content{
+  flex:1;
+  min-width:0;
+  max-width:1260px;
+  margin:22px auto;
+  padding:0 18px;
+}
+@media(max-width:860px){
+  .mobile-nav-toggle{display:inline-flex}
+  aside.sidebar{
+    position:fixed;
+    top:0;left:0;bottom:0;
+    z-index:950;
+    width:265px;
+    transform:translateX(-100%);
+    transition:transform .22s ease;
+    box-shadow:8px 0 28px rgba(16,27,53,.22);
+  }
+  aside.sidebar.open{transform:translateX(0)}
+  .side-backdrop{
+    position:fixed;inset:0;background:rgba(16,27,53,.4);z-index:940;
+  }
+}
+@media print{
+  aside.sidebar,.side-backdrop,.mobile-nav-toggle{display:none!important}
+  .app-shell{display:block}
+  .app-content{max-width:none;margin:0;padding:0}
+}
+
+.panel{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(220,227,238,.95);
+  border-radius:18px;padding:22px;
+  box-shadow:0 8px 26px rgba(23,39,71,.055);
+  margin-bottom:18px
+}
+h2{font-size:19px;letter-spacing:-.3px;margin:0 0 15px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 11px;color:var(--navy-2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+label{display:block;font-size:12px;font-weight:750;color:#47566e;margin:0 0 7px}
+input,select,textarea{
+  width:100%;padding:11px 13px;border:1px solid #d5deea;border-radius:10px;
+  background:#fff;font:inherit;color:var(--ink);margin-bottom:13px;
+  outline:none;transition:border-color .15s,box-shadow .15s;font-size:13px;
+}
+input:focus,select:focus,textarea:focus{border-color:#2865A6;box-shadow:0 0 0 3px rgba(141,183,230,.2)}
+.inline-edit{margin:0!important;padding:6px 8px!important;font-size:12px!important;border-radius:7px!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:8px;background:#e9edf4;border:1px solid #e0e6ef;border-radius:14px}
+.tabs button{background:transparent;color:#43516a;box-shadow:none;border:1px solid transparent;padding:10px 14px}
+.tabs button:hover{background:#fff;transform:none;box-shadow:none}
+.tabs button.active{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 4px 10px rgba(16,27,53,.15)}
+.stat{
+  position:relative;overflow:hidden;padding:19px 18px;border-radius:15px;
+  background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%);
+  border:1px solid #e2e8f1;box-shadow:0 5px 15px rgba(23,39,71,.035)
+}
+.stat:after{content:"";position:absolute;right:-24px;bottom:-36px;width:100px;height:100px;border-radius:50%;background:rgba(40,101,166,.08)}
+.stat b{font-size:28px;display:block;color:var(--navy);letter-spacing:-.7px;position:relative;z-index:1}
+.stat span{font-size:12px;color:var(--muted);font-weight:650;position:relative;z-index:1}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line)}
+th{color:#43516a;background:#f3f6fa;font-size:11px;text-transform:uppercase;letter-spacing:.45px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#F4F8FD}
+.table-wrap{overflow-x:auto;border-radius:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.notice{padding:13px 15px;background:#EEF5FD;border:1px solid #D5E5F6;border-left:4px solid #2865A6;border-radius:11px;color:#24496F;font-size:13px;margin-bottom:17px}
+.notice.holiday{background:#FEF3C7;border-color:#FCD34D;border-left-color:#D97706;color:#78350F;font-weight:600}
+.muted{color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
+.present{background:#dcfce7;color:#166534}
+.absent{background:#fee2e2;color:#991b1b}
+.holiday-pill{background:#fef3c7;color:#92400e}
+.locked-pill{background:#e0e7ff;color:#1e40af}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{text-align:center;color:var(--muted);padding:25px}
+
+details.bus-accordion{
+  border:1px solid var(--line);border-radius:14px;margin-bottom:12px;
+  background:#fff;overflow:hidden;box-shadow:0 3px 10px rgba(23,39,71,.03);
+}
+details.bus-accordion summary{
+  list-style:none;cursor:pointer;padding:14px 16px;background:#f3f6fa;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-weight:800;color:var(--navy);font-size:14px;
+}
+details.bus-accordion summary::-webkit-details-marker{display:none}
+details.bus-accordion[open] summary{border-bottom:1px solid var(--line);background:#EAF2FC}
+.accordion-body{padding:14px}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(16,27,53,.48);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;z-index:1000;
+}
+.modal{
+  background:#fff;border-radius:18px;max-width:780px;width:100%;
+  max-height:88vh;overflow-y:auto;padding:22px;
+  box-shadow:0 24px 60px rgba(16,27,53,.28);border-top:4px solid #2865A6;
+}
+.matrix-cell{text-align:center;font-weight:800;font-size:11px;padding:6px 5px!important}
+.m-p{color:#166534;background:#dcfce7}
+.m-a{color:#991b1b;background:#fee2e2}
+.m-h{color:#92400e;background:#fef3c7}
+
+footer{
+  text-align:center;color:#6c7890;font-size:11px;padding:22px 16px 28px;
+  border-top:1px solid #e2e7ef;margin-top:30px;background:rgba(255,255,255,.45)
+}
+footer strong{color:#174A83;letter-spacing:.5px}
+.print-title{display:none}
+@media(max-width:600px){
+  header{padding:17px 15px}
+  .brand-mark{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+  header h1{font-size:18px}
+  main{margin:17px auto;padding:0 12px}
+  .panel{padding:16px;border-radius:15px}
+  .tabs{gap:6px;padding:6px}
+  .tabs button{padding:9px 11px;font-size:12px}
+  #headerUser{width:100%;justify-content:space-between}
+}
+
+@page{
+  size:A4 landscape;
+  margin:8mm;
+}
+
+@media print{
+  @page{
+    size:A4 landscape;
+    margin:6mm;
+  }
+  header,aside.sidebar,.side-backdrop,.mobile-nav-toggle,.no-print,.tabs,footer,.modal-backdrop,.stat-grid-screen,#tab-monthly > .row:first-child{display:none!important}
+  html,body{background:#ffffff!important;margin:0!important;padding:0!important;width:100%!important;overflow:visible!important}
+  .app-shell,.app-content,#tab-monthly,#monthlyReportArea{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .panel{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;background:#ffffff!important}
+  .print-title{display:block!important;margin-bottom:6px}
+  .print-title h2{font-size:14px;margin:0 0 2px}
+  .print-title p{font-size:10px;margin:0;color:#333}
+  .reg-sheet-box{border:1px solid #64748b!important;border-radius:0!important;padding:4px 6px!important;margin:0!important;box-shadow:none!important;width:100%!important;max-width:none!important;overflow:visible!important}
+  .reg-top-banner{padding-bottom:5px!important;margin-bottom:5px!important}
+  .reg-inst-title{font-size:13px!important}
+  .reg-meta-strip{padding:4px 8px!important;margin-bottom:6px!important;font-size:9.5px!important}
+  .table-wrap{overflow:visible!important;max-width:none!important;width:100%!important}
+  table{font-size:8.5px;border-radius:0;width:100%}
+  th,td{padding:3px 4px;border:1px solid #cbd5e1}
+  .reg-table{font-size:5.6px!important;border-radius:0!important;width:100%!important;table-layout:auto!important;border-collapse:collapse!important}
+  .reg-table th,.reg-table td{padding:1.5px 1.5px!important;border:0.75px solid #64748b!important;white-space:nowrap!important;line-height:1.15!important}
+  .reg-table th{font-size:5.4px!important;background:#e2e8f0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pill{padding:0.5px 2px!important;font-size:5.4px!important;background:none!important;color:#000!important;font-weight:700!important}
+}
+
+/* =========================================================
+   RRS FLEXORA HUB — VISUAL THEME REFRESH
+   UI-only overrides. Existing application logic is untouched.
+   ========================================================= */
+:root{
+  --navy:#102D50;
+  --navy-2:#173F6D;
+  --blue:#2865A6;
+  --orange:#F28C28;
+  --orange-soft:#FFF2E4;
+  --light:#F3F7FC;
+  --ink:#172B43;
+  --muted:#6C7D91;
+  --line:#E1E9F2;
+  --green:#16845b;
+  --red:#c24141;
+  --amber:#b45309;
+  --surface:#ffffff;
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 88% 2%,rgba(242,140,40,.09),transparent 26rem),
+    radial-gradient(ellipse at 8% 0%,rgba(40,101,166,.10),transparent 30rem),
+    #F3F7FC;
+  color:var(--ink);
+}
+header{
+  min-height:104px;
+  padding:22px clamp(18px,4vw,48px);
+  background:linear-gradient(112deg,#0D2949 0%,#153F6D 58%,#2865A6 100%);
+  border-bottom:4px solid var(--orange);
+  box-shadow:0 12px 30px rgba(13,41,73,.18);
+}
+header:after{
+  width:330px;height:330px;right:6%;top:-238px;
+  border:42px solid rgba(255,255,255,.08);
+}
+header:before{
+  content:"";position:absolute;right:23%;bottom:-90px;
+  width:180px;height:180px;border:24px solid rgba(242,140,40,.12);
+  border-radius:50%;pointer-events:none;
+}
+.brand-lockup{gap:15px}
+.brand-mark{
+  width:52px;height:52px;flex-basis:52px;border-radius:16px;
+  background:linear-gradient(145deg,#fff 0%,#E8F1FB 100%);
+  color:#153F6D;border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 8px 20px rgba(0,0,0,.16);
+}
+header h1{font-size:clamp(19px,2.3vw,26px);letter-spacing:-.55px}
+header p{color:#D7E5F4;font-size:12px;letter-spacing:.45px}
+#who{font-size:13px}
+aside.sidebar{
+  width:260px;flex-basis:260px;
+  background:linear-gradient(180deg,#102D50 0%,#153D68 100%);
+  border-right:0;padding:22px 13px;
+  box-shadow:5px 0 22px rgba(16,45,80,.08);
+}
+.side-item{
+  color:#DCE8F5;border-radius:12px;padding:13px 14px;
+  margin:2px 0;font-size:13px;transition:all .18s ease;
+}
+.side-item:hover{
+  color:#fff;background:rgba(255,255,255,.10);
+}
+.side-item.active{
+  color:#fff;
+  background:linear-gradient(100deg,rgba(242,140,40,.24),rgba(255,255,255,.10));
+  box-shadow:inset 3px 0 0 var(--orange);
+}
+.side-ico{color:#FFB15F}
+.side-chev{color:#AFC4DA}
+.app-content{max-width:1320px;margin:28px auto;padding:0 24px}
+h2{font-size:21px;color:#153F6D;font-weight:850;letter-spacing:-.45px}
+h3{font-size:15px;color:#1B4A78;font-weight:800}
+.panel{
+  background:#fff;border:1px solid #E3EAF3;border-radius:18px;
+  padding:23px;box-shadow:0 8px 25px rgba(25,55,90,.055);
+  transition:box-shadow .18s ease,border-color .18s ease;
+}
+.panel:hover{border-color:#D4E1EF;box-shadow:0 11px 30px rgba(25,55,90,.075)}
+.grid{gap:16px}
+.grid-2{gap:18px}
+.stat{
+  min-height:112px;padding:21px 20px;border-radius:17px;
+  background:linear-gradient(145deg,#fff 0%,#F7FAFE 100%);
+  border:1px solid #E2EAF3;box-shadow:0 7px 20px rgba(23,55,90,.045);
+}
+.stat:before{
+  content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;
+  border-radius:0 5px 5px 0;background:var(--orange);
+}
+.stat:after{background:rgba(40,101,166,.065)}
+.stat b{font-size:31px;color:#153F6D}
+.stat span{font-size:12px;letter-spacing:.15px}
+button,.btn{
+  border-radius:10px;
+  background:linear-gradient(135deg,#2865A6,#174A83);
+  box-shadow:0 5px 13px rgba(40,101,166,.18);
+}
+button:hover,.btn:hover{box-shadow:0 8px 18px rgba(40,101,166,.23)}
+button.secondary{background:#EEF3F9;color:#25415F;border:1px solid #DCE6F1}
+button.success{background:linear-gradient(135deg,#16845b,#0f6343)}
+button.warn{background:linear-gradient(135deg,#F2A13B,#D97706)}
+button.danger{background:linear-gradient(135deg,#D34B4B,#A92E2E)}
+input,select,textarea{
+  border:1px solid #D6E1ED;border-radius:10px;
+  padding:12px 13px;background:#FBFDFF;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#5C91C5;box-shadow:0 0 0 3px rgba(40,101,166,.12);
+  background:#fff;
+}
+.tabs{
+  background:#F0F4F9;border:1px solid #E2EAF3;border-radius:13px;
+}
+.tabs button.active{
+  background:linear-gradient(110deg,#153F6D,#2865A6);
+  border-color:#2865A6;box-shadow:0 5px 12px rgba(21,63,109,.18);
+}
+.notice{
+  background:#EFF6FD;border-color:#D9E8F7;border-left-color:var(--orange);
+  border-radius:12px;
+}
+table{border:1px solid #E1E8F0;border-radius:13px}
+th{background:#F1F5FA;color:#36516E}
+tbody tr:hover td{background:#F6F9FD}
+details.bus-accordion{
+  border:1px solid #E1E8F0;border-radius:14px;
+  box-shadow:0 4px 14px rgba(23,55,90,.035);
+}
+details.bus-accordion summary{background:#F4F7FB}
+details.bus-accordion[open] summary{
+  background:#EDF4FC;border-bottom-color:#DCE7F3;
+  box-shadow:inset 3px 0 0 var(--orange);
+}
+.modal{border-top:4px solid var(--orange);border-radius:18px}
+footer{
+  margin-top:38px;padding:22px 16px 26px;
+  background:#102D50;color:#D7E5F4;border-top:3px solid var(--orange);
+  letter-spacing:.2px;
+}
+footer strong{color:#FFB15F;letter-spacing:.45px}
+@media(max-width:860px){
+  aside.sidebar{
+    background:linear-gradient(180deg,#102D50 0%,#153D68 100%);
+    box-shadow:10px 0 30px rgba(13,41,73,.25);
+  }
+  .app-content{padding:0 16px;margin:20px auto}
+}
+@media(max-width:600px){
+  header{min-height:unset;padding:17px 15px}
+  .brand-mark{width:43px;height:43px;flex-basis:43px}
+  .app-content{padding:0 12px;margin:17px auto}
+  .panel{padding:16px;border-radius:15px}
+  .stat{min-height:98px;padding:17px}
+  .stat b{font-size:27px}
+}
+
+
+.logo-banner-box{
+  height:54px;
+  max-width:250px;
+  padding:4px 10px;
+  border-radius:12px;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+  border:2px solid rgba(255,255,255,.75);
+  flex:0 0 auto;
+}
+.logo-banner-box img{
+  max-height:100%;
+  max-width:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+
+
+.reg-sheet-box{
+  background:#ffffff;
+  border:1.5px solid #cbd5e1;
+  border-radius:14px;
+  padding:16px;
+  margin-top:12px;
+}
+.reg-top-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  border-bottom:2px solid #123B70;
+  padding-bottom:10px;
+  margin-bottom:10px;
+}
+.reg-inst-title{
+  font-size:18px;
+  font-weight:900;
+  color:#123B70;
+  margin:0;
+}
+.reg-inst-sub{
+  font-size:12px;
+  color:#475569;
+  font-weight:600;
+}
+.reg-meta-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  background:#f8fafc;
+  border:1px solid #cbd5e1;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:12.5px;
+  font-weight:700;
+  color:#172238;
+  margin-bottom:10px;
+}
+.reg-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:10.5px;
+  border:1.5px solid #64748b;
+  border-radius:0;
+}
+.reg-table th, .reg-table td{
+  border:1px solid #94a3b8;
+  padding:5px 6px;
+  text-align:center;
+  white-space:nowrap;
+}
+.reg-table th.left, .reg-table td.left{
+  padding-left:8px;
+  padding-right:8px;
+}
+.reg-table th.left, .reg-table td.left{
+  text-align:left;
+}
+.reg-table th{
+  background:#e2e8f0;
+  color:#0f172a;
+  font-size:9.5px;
+  font-weight:800;
+}
+.reg-foot-row td{
+  background:#f8fafc;
+  font-weight:800;
+  color:#0f172a;
+}
+
+</style>
 </head>
 <body>
 <header>
@@ -41,6 +590,14 @@
    <span class="side-left"><span class="side-ico">🚌</span><span>Manage Buses</span></span>
    <span class="side-chev">›</span>
   </button>
+  <button type="button" class="side-item" data-tab="buses" onclick="showTab('buses');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">😁</span><span>View All Bus GPS</span></span>
+   <span class="side-chev">›</span>
+  </button>
+  <button type="button" class="side-item" data-tab="buses" onclick="showTab('buses');toggleSidebar(false);">
+   <span class="side-left"><span class="side-ico">😁</span><span>View Cameras</span></span>
+   <span class="side-chev">›</span>
+  </button>
   <button type="button" class="side-item" data-tab="studentsReport" onclick="showTab('studentsReport');toggleSidebar(false);">
    <span class="side-left"><span class="side-ico">👥</span><span>Students Report</span></span>
    <span class="side-chev">›</span>
@@ -67,25 +624,477 @@
   <div id="todayHolidayAlert" class="notice holiday hidden no-print"></div>
 
  <!-- 1. DASHBOARD TAB -->
- <div id="adminSectionsHost"></div>
+ <section id="tab-dashboard" class="tab-panel">
+  <div class="row">
+   <h2>Admin Dashboard</h2>
+   <div class="actions no-print">
+    <input type="date" id="dashDate" style="margin:0;width:auto;padding:8px 12px" onchange="renderDashboard()">
+    <button class="secondary sm" onclick="syncLatestFromCloud()">🔄 Sync Live Data</button>
+   </div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+   <div class="stat"><b id="busCount">0</b><span>Total Buses</span></div>
+   <div class="stat"><b id="totalStudentDash">0</b><span>Total Students</span></div>
+   <div class="stat"><b id="todayPresent">0</b><span>Students Present Today</span></div>
+   <div class="stat"><b id="todayAbsent">0</b><span>Students Absent Today</span></div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+   <div class="row">
+    <h3>Bus Route & Incharge Overview</h3>
+    <span class="muted" id="todayLabel"></span>
+   </div>
+   <div id="dashBusDirectoryTable"></div>
+  </div>
+ </section>
 
  <!-- 2. MANAGE BUSES TAB (3 Switchable Sub-Views: Manage Bus & Incharge | View All Buses | Changes) -->
- <!-- Loaded from sections/buses.html -->
+ <section id="tab-buses" class="tab-panel hidden">
+  <div class="row" style="margin-bottom:14px">
+   <h2 style="margin:0">Manage Buses & Incharges</h2>
+   <div class="tabs no-print" style="margin:0;padding:5px">
+    <button class="active sm" id="busSubBtn-manage" onclick="showBusSubView('manage')">🚌 Manage Bus & Incharge</button>
+    <button class="sm" id="busSubBtn-viewAll" onclick="showBusSubView('viewAll')">📋 View All Buses (<span id="regBusTotal">0</span>)</button>
+    <button class="sm" id="busSubBtn-changes" onclick="showBusSubView('changes')">🕒 Changes (<span id="busChangesCount">0</span>)</button>
+   </div>
+  </div>
+
+  <!-- SUB-PAGE 1: MANAGE BUS & INCHARGE (ADD / EDIT / DRIVER) -->
+  <div id="busSubView-manage">
+   <div class="grid-2">
+    <div class="panel" style="border-top:3px solid #2865A6">
+     <h3>Add a Bus & Set Incharge Login</h3>
+     <label>Bus Number / Name</label>
+     <input id="busName" placeholder="e.g. TN30AB9010">
+     <label>Route Number (Used for Student ID Series e.g. 110 → BUS_110_001)</label>
+     <input id="busRouteNo" placeholder="e.g. 110">
+     <label>Route Name</label>
+     <input id="busRoute" placeholder="e.g. TIRUPPUR">
+     <label>Assigned Bus Incharge Name</label>
+     <input id="inName" placeholder="Incharge Name">
+     <label>Incharge Bus Username</label>
+     <input id="inUser" placeholder="e.g. bus110">
+     <label>Incharge Password</label>
+     <input id="inPass" placeholder="Set Password">
+     <button onclick="addBus()">Save Bus & Incharge</button>
+    </div>
+
+    <div class="panel" style="border-top:3px solid #16845b">
+     <h3>Add a Driver to a Bus</h3>
+     <label>Select Bus</label>
+     <select id="driverBus"></select>
+     <label>Driver Name</label>
+     <input id="driverName" placeholder="Driver Full Name">
+     <button onclick="addDriver()">Add Driver</button>
+     <p class="muted">Create Bus Incharge usernames & passwords here so incharges can sign in to their portal.</p>
+    </div>
+   </div>
+  </div>
+
+  <!-- SUB-PAGE 2: VIEW ALL BUSES -->
+  <div id="busSubView-viewAll" class="hidden">
+   <div class="panel" style="border-top:3px solid #16845b">
+    <div class="row">
+     <h3>Registered Buses / View All Buses</h3>
+     <span class="muted">Live synced with Bus Incharge edits • View, Edit, or Delete any bus record</span>
+    </div>
+    <div id="busTable"></div>
+   </div>
+  </div>
+
+  <!-- SUB-PAGE 3: CHANGES (TIMESTAMPED INCHARGE MODIFICATIONS) -->
+  <div id="busSubView-changes" class="hidden">
+   <div class="panel" style="border-top:3px solid #d97706">
+    <div class="row">
+     <h3>🕒 Incharge Modification & Change History (Timestamped)</h3>
+     <div class="actions no-print">
+      <span class="muted">Tracks when a Bus Incharge modified bus details or student roster</span>
+      <button class="danger sm" onclick="clearAllInchargeHistory()">🗑️ Clear History</button>
+     </div>
+    </div>
+    <div id="inchargeAuditLogTable"></div>
+   </div>
+  </div>
+ </section>
 
  <!-- 3. STUDENTS REPORT TAB -->
- <!-- Loaded from sections/studentsReport.html -->
+ <section id="tab-studentsReport" class="tab-panel hidden">
+  <div class="row">
+   <h2>Overall Students Report (All Buses & Section-Wise)</h2>
+   <div class="actions no-print">
+    <button class="success sm" onclick="downloadAdminStudentReportExcel()">⬇ Download Student Report (Excel)</button>
+    <button class="secondary sm" onclick="toggleAllAccordions(true)">Expand All Buses</button>
+    <button class="secondary sm" onclick="toggleAllAccordions(false)">Collapse All</button>
+   </div>
+  </div>
+
+  <div class="grid-2 no-print">
+   <div class="panel">
+    <h3>Add Student Manually to a Bus</h3>
+    <div class="grid">
+     <div>
+      <label>Select Bus</label>
+      <select id="studentBus" onchange="previewNextAdminStuId();clearAdminBulkPreview();"></select>
+     </div>
+     <div>
+      <label>Auto Student ID</label>
+      <input id="adminAutoStuId" readonly style="background:#f3f6fa;font-weight:800;color:var(--navy)">
+     </div>
+     <div>
+      <label>Student Name</label>
+      <input id="studentName" placeholder="e.g. Rohith">
+     </div>
+     <div>
+      <label>Year of Study</label>
+      <select id="studentYear">
+       <option value="I Year">I Year</option>
+       <option value="II Year">II Year</option>
+       <option value="III Year">III Year</option>
+       <option value="IV Year">IV Year</option>
+      </select>
+     </div>
+     <div>
+      <label>Boarding Point (Stop)</label>
+      <input id="studentStop" placeholder="e.g. Chettipalayam">
+     </div>
+     <div>
+      <label>Email ID / Mobile Number</label>
+      <input id="studentContact" placeholder="e.g. rohith@mail.com">
+     </div>
+    </div>
+    <button onclick="addStudent()">+ Add Student to Bus</button>
+   </div>
+
+   <div class="panel">
+    <h3>📥 Bulk Student Entry (Import Google Form Excel / CSV)</h3>
+    <div class="notice" style="margin-bottom:12px">
+     Select the target bus above and upload the Google Form exported Excel (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>). Rows will auto-sort A→Z by <b>Boarding Point</b> and generate sequential IDs like <code>BUS_110_001</code>.
+    </div>
+    <label>Choose Excel / CSV File</label>
+    <input type="file" id="adminExcelInput" accept=".xlsx,.xls,.csv" onchange="handleAdminExcelUpload(event)">
+    <div class="actions">
+     <button class="secondary sm" onclick="downloadSampleStudentTemplate()">⬇ Download Sample Excel Format</button>
+    </div>
+   </div>
+  </div>
+
+  <div id="adminBulkPreviewPanel" class="panel hidden no-print" style="border:2px solid #2865A6">
+   <div class="row">
+    <h3>📋 Excel Import Preview & Edit (<span id="adminBulkCount">0</span> Students — Sorted Stop-Wise A→Z)</h3>
+    <div class="actions">
+     <button class="secondary sm" onclick="clearAdminBulkPreview()">Cancel Import</button>
+     <button class="success sm" onclick="saveAdminBulkStudents()">✅ Save & Import All Students</button>
+    </div>
+   </div>
+
+   <div class="grid" style="background:#f3f6fa;padding:12px;border-radius:12px;margin:12px 0">
+    <div>
+     <label>Find Misspelled Boarding Point</label>
+     <select id="adminFindStopSelect"></select>
+    </div>
+    <div>
+     <label>Replace With Correct Boarding Point Name</label>
+     <input id="adminReplaceStopInput" style="margin:0" placeholder="e.g. Chettipalayam">
+    </div>
+    <div style="display:flex;align-items:flex-end">
+     <button class="secondary" style="width:100%" onclick="bulkRenameAdminStop()">✏️ Fix Boarding Point & Re-Sort</button>
+    </div>
+   </div>
+
+   <div id="adminBulkPreviewTable"></div>
+  </div>
+
+  <div class="panel no-print" style="padding:15px 18px">
+   <div class="grid">
+    <div>
+     <label>Filter by Bus Section</label>
+     <select id="stuReportBusFilter" onchange="renderStudentsReport()">
+      <option value="all">All Buses (Section-Wise List)</option>
+     </select>
+    </div>
+    <div>
+     <label>Search Student Name / ID / Year / Boarding Point</label>
+     <input id="stuReportSearch" placeholder="Type name, ID, year, or stop..." oninput="renderStudentsReport()">
+    </div>
+   </div>
+  </div>
+
+  <div>
+   <div class="grid" style="margin-bottom:16px">
+    <div class="stat"><b id="srTotalBuses">0</b><span>Total Buses</span></div>
+    <div class="stat"><b id="srTotalStudents">0</b><span>Overall Registered Students</span></div>
+   </div>
+   <div id="busSectionAccordions"></div>
+  </div>
+ </section>
 
  <!-- 4. DAILY REPORTS TAB (Clean layout matching Monthly Reports — no Web App URL box shown) -->
- <!-- Loaded from sections/daily.html -->
+ <section id="tab-daily" class="tab-panel hidden">
+  <div class="row">
+   <h2>Daily Reports & Automated Email System</h2>
+   <div class="actions no-print">
+    <button class="secondary sm" onclick="exportDailyExcelAdmin()">⬇ Export Excel (.xlsx)</button>
+    <button onclick="printSection('dailyReportArea')">🖨 Print / Save PDF</button>
+   </div>
+  </div>
+
+  <div class="panel no-print" style="border-left:4px solid #2865A6;background:linear-gradient(145deg,#ffffff 0%,#f4f8fe 100%)">
+   <div class="row" style="margin-bottom:10px">
+    <h3 style="margin:0">📧 Automated Daily Email & Google Sheets Report Settings (Excel + PDF)</h3>
+    <span id="autoReportStatusBadge" class="pill absent">AUTO REPORT: OFF</span>
+   </div>
+   <div class="grid">
+    <div>
+     <label>Auto Email Report (ON / OFF)</label>
+     <select id="autoReportEnabled" onchange="updateAutoBadge()">
+      <option value="false">OFF (Disabled)</option>
+      <option value="true">ON (Enabled — Auto Trigger)</option>
+     </select>
+    </div>
+    <div>
+     <label>Set Report Generating Time</label>
+     <input type="time" id="autoReportTime" value="09:30">
+    </div>
+    <div>
+     <label>Recipient Email ID(s) (Transport Incharge / Admin)</label>
+     <input type="text" id="autoReportEmail" placeholder="e.g. transport@kit.edu, admin@gmail.com">
+    </div>
+    <div>
+     <label>Report Scope (All Buses / Specific Bus)</label>
+     <select id="autoReportScope">
+      <option value="all">All Buses (Consolidated Summary)</option>
+     </select>
+    </div>
+   </div>
+   <div class="actions">
+    <button onclick="saveAutoReportSettings()">💾 Save Auto-Report Settings</button>
+    <button class="success" id="btnGenerateNow" onclick="triggerGenerateReportNow()">🚀 Generate & Email Report Now (Excel + PDF)</button>
+   </div>
+   <p id="autoReportFeedback" class="muted" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="grid no-print">
+   <div>
+    <label>From Date</label>
+    <input type="date" id="dailyFromDate" onchange="renderDaily()">
+   </div>
+   <div>
+    <label>To Date</label>
+    <input type="date" id="dailyToDate" onchange="renderDaily()">
+   </div>
+   <div>
+    <label>Attendance Period (FN / AN)</label>
+    <select id="dailyPeriod" onchange="renderDaily()">
+     <option value="ALL">Both Periods (FN & AN)</option>
+     <option value="FN">FN — Morning Only</option>
+     <option value="AN">AN — Evening Only</option>
+    </select>
+   </div>
+   <div>
+    <label>Select Bus (Particular Bus or All Buses)</label>
+    <select id="dailyBus" onchange="renderDaily()">
+     <option value="all">All Buses</option>
+    </select>
+   </div>
+  </div>
+  <div id="dailyReportArea"></div>
+ </section>
 
  <!-- 5. MONTHLY REPORTS TAB -->
- <!-- Loaded from sections/monthly.html -->
+ <section id="tab-monthly" class="tab-panel hidden">
+  <div class="row">
+   <h2>Monthly Reports & Automated Monthly Email System</h2>
+   <div class="actions no-print">
+    <button class="secondary sm" onclick="exportMonthlyExcelAdmin()">⬇ Export Excel (.xlsx)</button>
+    <button class="success sm" onclick="exportSingleBusMonthlyPDF()">📄 Export to PDF</button>
+    <button onclick="printSection('monthlyReportArea')">🖨 Print / Save PDF</button>
+   </div>
+  </div>
+
+  <div class="panel no-print" style="border-left:4px solid #16845b;background:linear-gradient(145deg,#ffffff 0%,#f2fbf7 100%)">
+   <div class="row" style="margin-bottom:10px">
+    <h3 style="margin:0">📆 Automated Monthly Email & Google Sheets Report Settings (Excel + PDF)</h3>
+    <span id="autoMonthlyStatusBadge" class="pill absent">MONTHLY AUTO REPORT: OFF</span>
+   </div>
+   <div class="grid">
+    <div>
+     <label>Auto Monthly Email Trigger (ON / OFF)</label>
+     <select id="autoMonthlyEnabled" onchange="updateMonthlyAutoBadge()">
+      <option value="false">OFF (Disabled)</option>
+      <option value="true">ON (Enabled — Auto Trigger)</option>
+     </select>
+    </div>
+    <div>
+     <label>Set Report Generating Time</label>
+     <input type="time" id="autoMonthlyTime" value="17:00">
+    </div>
+    <div>
+     <label>Recipient Email ID(s)</label>
+     <input type="text" id="autoMonthlyEmail" placeholder="e.g. transport@kit.edu, admin@gmail.com">
+    </div>
+    <div>
+     <label>Monthly Report Scope (All Buses / Specific Bus)</label>
+     <select id="autoMonthlyScope">
+      <option value="all">All Buses (30 Buses Percentage Summary)</option>
+     </select>
+    </div>
+   </div>
+   <div class="actions">
+    <button onclick="saveMonthlyAutoSettings()">💾 Save Monthly Report Settings</button>
+    <button class="success" id="btnGenerateMonthlyNow" onclick="triggerGenerateMonthlyNow()">🚀 Generate & Email Report Now (Excel + PDF)</button>
+   </div>
+   <p id="autoMonthlyFeedback" class="muted" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="grid no-print">
+   <div>
+    <label>Select Month</label>
+    <input type="month" id="monthPick" onchange="renderMonthly()">
+   </div>
+   <div>
+    <label>Select Bus (All Buses / Specific Bus)</label>
+    <select id="monthlyBus" onchange="renderMonthly()">
+     <option value="all">All Buses – Percentage Summary</option>
+    </select>
+   </div>
+   <div style="display:flex;align-items:flex-end">
+    <button style="width:100%;margin-bottom:13px" onclick="renderMonthly()">Generate Report</button>
+   </div>
+  </div>
+  <div id="monthlyReportArea"></div>
+ </section>
 
  <!-- 6. MARK CAMPUS HOLIDAYS TAB -->
- <!-- Loaded from sections/holidays.html -->
+ <section id="tab-holidays" class="tab-panel hidden">
+  <h2>Mark Campus Holidays</h2>
+  <div class="grid-2">
+   <div class="panel">
+    <h3>Declare a Campus Holiday</h3>
+    <div class="notice">
+     Once a date is marked as a <b>Campus Holiday</b>, attendance marking is blocked for everyone on that date, and both Daily & Monthly reports will display <b>HOLIDAY</b>.
+    </div>
+    <label>Select Holiday Date</label>
+    <input type="date" id="holidayDate">
+    <label>Holiday Reason / Title</label>
+    <input id="holidayReason" placeholder="e.g. Pongal Festival / Campus Leave">
+    <button class="warn" onclick="addHoliday()">Mark as Holiday</button>
+   </div>
+
+   <div class="panel">
+    <h3>Marked Campus Holidays</h3>
+    <div id="holidayTable"></div>
+   </div>
+  </div>
+ </section>
 
  <!-- 7. ADMIN CONTROLS TAB -->
- <!-- Loaded from sections/adminControls.html -->
+ <section id="tab-adminControls" class="tab-panel hidden">
+  <div class="row">
+   <h2>Admin Controls & Transport Manager Settings</h2>
+   <span class="pill locked-pill">ADMIN PROFILE & SYSTEM TOOLS</span>
+  </div>
+
+  <div class="grid-2">
+   <div class="panel" style="border-left:4px solid #2865A6">
+    <h3>👤 Admin Profile & Login Credentials</h3>
+    <div class="notice">
+     Update Admin Name, Designation, Email ID (Login Username), and Password. Changes save to Cloud Firestore & active session so you can edit or update anytime.
+    </div>
+
+    <label>Admin Full Name</label>
+    <input id="ctrlAdminName" placeholder="e.g. Rohith Ragav S">
+
+    <label>Designation</label>
+    <input id="ctrlAdminDesignation" placeholder="e.g. Bus Transport Manager">
+
+    <label>Admin Email ID (Login Username)</label>
+    <input type="email" id="ctrlAdminEmail" placeholder="e.g. admin@gmail.com">
+
+    <label>New Password (Leave blank to keep current password)</label>
+    <input type="password" id="ctrlAdminPassword" placeholder="Enter new password to change">
+
+    <label>Confirm New Password</label>
+    <input type="password" id="ctrlAdminConfirmPassword" placeholder="Re-enter new password">
+
+    <label>Header Logo Image URL (GitHub Raw / Image Link)</label>
+    <input type="url" id="ctrlHeaderLogoUrl" placeholder="https://raw.githubusercontent.com/.../logo.png">
+
+    <div class="actions">
+     <button class="success" onclick="saveAdminProfileControls()">💾 Save & Update Admin Credentials</button>
+    </div>
+    <p id="adminCtrlFeedback" class="muted" style="margin:10px 0 0"></p>
+   </div>
+
+   <div class="panel" style="border-left:4px solid #16845b">
+    <h3>🚌 Bus Transport Manager Operational Controls</h3>
+    <p class="muted">Essential controls for managing daily bus attendance locks, system backups, and fleet readiness.</p>
+
+    <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:14px">
+     <h3 style="margin-bottom:8px">⏰ Attendance Marking Time Window (FN & AN)</h3>
+     <label>Enforce Marking Time Window for Bus Incharges</label>
+     <select id="attWindowEnforce" style="margin-bottom:10px">
+      <option value="false">OFF (Allow Anytime)</option>
+      <option value="true">ON (Restrict to Configured FN/AN Timings)</option>
+     </select>
+     <div class="grid">
+      <div>
+       <label>FN Start</label>
+       <input type="time" id="fnStartTime" value="07:00" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>FN End</label>
+       <input type="time" id="fnEndTime" value="10:30" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>AN Start</label>
+       <input type="time" id="anStartTime" value="14:00" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>AN End</label>
+       <input type="time" id="anEndTime" value="18:30" style="margin-bottom:8px">
+      </div>
+     </div>
+     <button class="sm" onclick="saveAttendanceWindowConfig()">💾 Save Attendance Timing</button>
+    </div>
+
+    <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:14px">
+     <h3 style="margin-bottom:8px">🔓 Unlock Locked Attendance (Correction Tool)</h3>
+     <div class="grid">
+      <div>
+       <label>Date</label>
+       <input type="date" id="unlockDate" style="margin-bottom:8px">
+      </div>
+      <div>
+       <label>Bus (Select Particular Bus or All Buses)</label>
+       <select id="unlockBus" style="margin-bottom:8px">
+        <option value="all">All Buses (Unlock All at Once)</option>
+       </select>
+      </div>
+      <div>
+       <label>Period</label>
+       <select id="unlockPeriod" style="margin-bottom:8px">
+        <option value="ALL">Both Periods (FN & AN)</option>
+        <option value="FN">FN (Morning)</option>
+        <option value="AN">AN (Evening)</option>
+       </select>
+      </div>
+     </div>
+     <div class="actions">
+      <button class="warn sm" onclick="unlockAttendanceSubmission()">🔓 Unlock Selected</button>
+      <button class="danger sm" onclick="unlockAllBusesForDate()">🔓 Unlock All Buses for This Date</button>
+     </div>
+    </div>
+
+    <div class="panel" style="background:#f8fafc;padding:14px;margin-bottom:0">
+     <h3 style="margin-bottom:8px">📦 System Data Backup & Diagnostics</h3>
+     <div class="actions">
+      <button class="secondary sm" onclick="exportFullSystemBackupJSON()">⬇ Download Full JSON Backup</button>
+      <button class="secondary sm" onclick="syncLatestFromCloud()">🔄 Force Sync Cloud Firestore</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
  </main>
 </div>
 
@@ -95,11 +1104,2401 @@
 
 <footer>Powered by <strong>RRS FlexoraHUB</strong> | OneHUB Many Solutions</footer>
 
-<script src="js/admin.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBxvGVZDgglgNsK0-03Vsck3eQXaOGnoD0",
+  authDomain: "kit-transports.firebaseapp.com",
+  projectId: "kit-transports",
+  storageBucket: "kit-transports.firebasestorage.app",
+  messagingSenderId: "123230959157",
+  appId: "1:123230959157:web:4437b84c3f28cbf9c2a37c"
+};
 
-<script src="js/section-loader.js"></script>
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const fbDb = firebase.firestore();
+
+const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZFdKxpRzVUGfDL3EoIxA6lvTB83L0IsKast7HIPtUXHKA_PP5nlA0cRMGBtuCypsj/exec";
+
+const rawSession = sessionStorage.getItem('busSession');
+if (!rawSession) {
+  window.location.href = 'index.html';
+}
+const session = JSON.parse(rawSession || '{"role":"admin","name":"Admin / Manager"}');
+if (session.role !== 'admin') {
+  window.location.href = 'index.html';
+}
+document.getElementById('who').textContent = `${session.name} • Admin`;
+
+function logout() {
+  sessionStorage.removeItem('busSession');
+  if (auth.currentUser) auth.signOut();
+  window.location.href = 'index.html';
+}
+
+const STORAGE_KEY = 'kitTransportsDB_v1';
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const monthStr = () => todayStr().slice(0, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let currentActiveTab = sessionStorage.getItem('adminActiveTab') || 'dashboard';
+let currentBusSubView = 'manage';
+
+let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+  buses: [],
+  drivers: [],
+  students: [],
+  users: [],
+  driverAttendance: [],
+  studentAttendance: [],
+  lockedSubmissions: [],
+  holidays: [],
+  autoReportConfig: {},
+  monthlyAutoConfig: {},
+  auditLogs: [],
+  attendanceWindowConfig: { enforceWindow: false, fnStart: '07:00', fnEnd: '10:30', anStart: '14:00', anEnd: '18:30' }
+};
+
+function getBusNumberToken(busObj, fallbackBusId) {
+  const b = busObj || (db.buses || []).find(x => x.id === fallbackBusId) || {};
+  const routeDigits = String(b.routeNo || '').match(/\d+/);
+  if (routeDigits) return routeDigits[0];
+  const nameDigits = String(b.name || '').match(/\d+/);
+  if (nameDigits) return nameDigits[0];
+  const idDigits = String(b.id || fallbackBusId || '').match(/\d+/);
+  if (idDigits) return idDigits[0];
+  return String(b.id || fallbackBusId || '100').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+function getNextStudentSequence(busId) {
+  const busObj = (db.buses || []).find(x => x.id === busId);
+  const token = getBusNumberToken(busObj, busId);
+  const prefix = `BUS_${token}_`;
+  let maxSeq = 0;
+  (db.students || []).filter(s => s.busId === busId).forEach(s => {
+    const m = String(s.id || '').match(/_(\d+)$/);
+    if (m) {
+      const val = parseInt(m[1], 10);
+      if (val > maxSeq) maxSeq = val;
+    }
+  });
+  return { prefix, nextSeq: maxSeq + 1 };
+}
+
+function formatStudentSeriesId(prefix, seqNum) {
+  return `${prefix}${String(seqNum).padStart(3, '0')}`;
+}
+
+function generateNextStudentId(busId) {
+  const { prefix, nextSeq } = getNextStudentSequence(busId);
+  let seq = nextSeq;
+  let candidate = formatStudentSeriesId(prefix, seq);
+  while ((db.students || []).some(s => s.id === candidate)) {
+    seq++;
+    candidate = formatStudentSeriesId(prefix, seq);
+  }
+  return candidate;
+}
+
+function normalizeHeaderKey(k) {
+  return String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function mapExcelRowToStudent(row) {
+  const mapped = {};
+  Object.keys(row || {}).forEach(origKey => {
+    const nk = normalizeHeaderKey(origKey);
+    const val = String(row[origKey] ?? '').trim();
+    if (!val) return;
+    if (!mapped.name && (nk.includes('studentname') || nk === 'name' || nk.includes('fullname'))) {
+      mapped.name = val;
+    } else if (!mapped.year && (nk.includes('year') || nk.includes('class') || nk.includes('sem'))) {
+      mapped.year = val;
+    } else if (!mapped.stop && (nk.includes('boarding') || nk.includes('stop') || nk.includes('stage') || nk.includes('place') || nk.includes('pickup'))) {
+      mapped.stop = val;
+    } else if (!mapped.email && (nk.includes('email') || nk.includes('mail'))) {
+      mapped.email = val;
+    } else if (!mapped.mobile && (nk.includes('mobile') || nk.includes('phone') || nk.includes('contact') || nk.includes('whatsapp'))) {
+      mapped.mobile = val;
+    }
+  });
+
+  const vals = Object.values(row || {}).map(v => String(v ?? '').trim()).filter(Boolean);
+  if (!mapped.name && vals[0]) mapped.name = vals[0];
+  if (!mapped.year && vals[1]) mapped.year = vals[1];
+  if (!mapped.stop && vals[2]) mapped.stop = vals[2];
+  if (!mapped.email && !mapped.mobile && vals[3]) {
+    if (vals[3].includes('@')) mapped.email = vals[3];
+    else mapped.mobile = vals[3];
+  }
+
+  return {
+    name: mapped.name || '',
+    year: mapped.year || '-',
+    stop: mapped.stop || 'Unspecified Stop',
+    contact: mapped.email || mapped.mobile || '-'
+  };
+}
+
+async function persistDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  try {
+    await Promise.race([
+      fbDb.collection('system').doc('transportData').set(db),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 6000))
+    ]);
+  } catch (e) {
+    console.error('Firestore sync error:', e);
+  }
+}
+
+async function syncInchargeCredential(username, password, name, busId, busName) {
+  const cleanUser = String(username || '').trim().toLowerCase();
+  if (!cleanUser) return;
+  try {
+    await fbDb.collection('inchargeAccounts').doc(cleanUser).set({
+      username: cleanUser,
+      password,
+      name,
+      role: 'incharge',
+      busId,
+      busName: busName || busId
+    });
+  } catch (e) {
+    console.error('Incharge account sync error:', e);
+  }
+}
+
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY && e.newValue) {
+    db = JSON.parse(e.newValue);
+    refreshAll(false);
+  }
+});
+
+async function syncLatestFromCloud() {
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+    refreshAll(false);
+    alert('Synced latest records from Cloud Firestore.');
+  } catch (e) {
+    alert('Unable to sync from Firestore.');
+  }
+}
+
+async function initData() {
+  const t = todayStr();
+  document.getElementById('dashDate').value = t;
+  document.getElementById('dailyFromDate').value = t;
+  document.getElementById('dailyToDate').value = t;
+  document.getElementById('monthPick').value = monthStr();
+  document.getElementById('holidayDate').value = t;
+
+  showTab(currentActiveTab, false);
+  refreshAll(false);
+
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      refreshAll(false);
+    }
+    fbDb.collection('system').doc('transportData').onSnapshot(docSnap => {
+      if (docSnap.exists) {
+        db = docSnap.data();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshAll(false);
+      }
+    });
+  } catch (e) {
+    console.error('Firestore listener error:', e);
+  }
+}
+
+function isHoliday(date) {
+  return (db.holidays || []).find(h => h.date === date) || null;
+}
+
+
+function toggleSidebar(forceState = null) {
+  const sb = document.getElementById('adminSidebar');
+  const bd = document.getElementById('sideBackdrop');
+  if (!sb) return;
+  const nextOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+  sb.classList.toggle('open', nextOpen);
+  if (bd) bd.classList.toggle('hidden', !nextOpen);
+}
+
+function showTab(name, shouldRender = true) {
+  if (!document.getElementById('tab-' + name)) name = 'dashboard';
+  currentActiveTab = name;
+  sessionStorage.setItem('adminActiveTab', name);
+  document.querySelectorAll('.tab-panel').forEach(x => x.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.side-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  if (shouldRender) {
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'buses') showBusSubView(currentBusSubView);
+    if (name === 'studentsReport') renderStudentsReport();
+    if (name === 'daily') renderDaily();
+    if (name === 'monthly') renderMonthly();
+    if (name === 'holidays') renderHolidays();
+    if (name === 'adminControls') renderAdminControlsTab();
+  }
+}
+
+function showBusSubView(viewName) {
+  currentBusSubView = viewName;
+  ['manage', 'viewAll', 'changes'].forEach(v => {
+    const panel = document.getElementById('busSubView-' + v);
+    const btn = document.getElementById('busSubBtn-' + v);
+    if (panel) panel.classList.toggle('hidden', v !== viewName);
+    if (btn) btn.classList.toggle('active', v === viewName);
+  });
+  if (viewName === 'viewAll') renderBuses();
+  if (viewName === 'changes') renderInchargeAuditLogs();
+}
+
+function refreshAll(resetTab = false) {
+  if (resetTab) showTab('dashboard', false);
+  const hol = isHoliday(todayStr());
+  const alertEl = document.getElementById('todayHolidayAlert');
+  if (hol) {
+    alertEl.classList.remove('hidden');
+    alertEl.innerHTML = `🏖️ <b>Campus Holiday Today (${esc(hol.date)}):</b> ${esc(hol.reason)} — Attendance marking is disabled today.`;
+  } else {
+    alertEl.classList.add('hidden');
+  }
+
+  ['driverBus', 'studentBus'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    el.innerHTML = db.buses.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.routeNo || b.id)})</option>`).join('');
+    if ([...el.options].some(o => o.value === prev)) el.value = prev;
+  });
+
+  ['dailyBus', 'monthlyBus', 'stuReportBusFilter', 'autoReportScope', 'autoMonthlyScope'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    const firstOpt = id === 'dailyBus'
+      ? '<option value="all">All Buses</option>'
+      : id === 'monthlyBus'
+        ? '<option value="all">All Buses – Percentage Summary</option>'
+        : (id === 'autoReportScope' || id === 'autoMonthlyScope')
+          ? '<option value="all">All Buses (Consolidated Summary)</option>'
+          : '<option value="all">All Buses (Section-Wise List)</option>';
+    el.innerHTML = firstOpt + db.buses.map(b => `<option value="${b.id}">${esc(b.name)} — ${esc(b.route || '')}</option>`).join('');
+    if ([...el.options].some(o => o.value === prev)) el.value = prev;
+  });
+
+  const regTotalEl = document.getElementById('regBusTotal');
+  if (regTotalEl) regTotalEl.textContent = db.buses.length;
+  const busChgEl = document.getElementById('busChangesCount');
+  if (busChgEl) busChgEl.textContent = (db.auditLogs || []).length;
+
+  loadAutoReportFields();
+  loadMonthlyAutoFields();
+  loadAttendanceWindowFields();
+  applyHeaderBranding();
+  previewNextAdminStuId();
+
+  if (currentActiveTab === 'dashboard') renderDashboard();
+  else if (currentActiveTab === 'buses') {
+    renderBuses();
+    renderInchargeAuditLogs();
+  }
+  else if (currentActiveTab === 'studentsReport') renderStudentsReport();
+  else if (currentActiveTab === 'daily') renderDaily();
+  else if (currentActiveTab === 'monthly') renderMonthly();
+  else if (currentActiveTab === 'holidays') renderHolidays();
+  else if (currentActiveTab === 'adminControls') renderAdminControlsTab();
+}
+
+function renderDashboard() {
+  const date = document.getElementById('dashDate').value || todayStr();
+  const hol = isHoliday(date);
+
+  let stuPresent = 0, stuAbsent = 0;
+  if (!hol) {
+    db.students.forEach(s => {
+      const rec = db.studentAttendance.find(a => a.studentId === s.id && a.date === date);
+      if (rec?.status === 'Present') stuPresent++;
+      else if (rec?.status === 'Absent') stuAbsent++;
+    });
+  }
+
+  document.getElementById('busCount').textContent = db.buses.length;
+  document.getElementById('totalStudentDash').textContent = db.students.length;
+  document.getElementById('todayPresent').textContent = hol ? 'HOLIDAY' : stuPresent;
+  document.getElementById('todayAbsent').textContent = hol ? 'HOLIDAY' : stuAbsent;
+  document.getElementById('todayLabel').textContent = `Date: ${date}`;
+
+  const wrap = document.getElementById('dashBusDirectoryTable');
+  if (!db.buses.length) {
+    wrap.innerHTML = '<div class="empty">No buses registered yet. Go to "Manage Buses" to add a bus and Bus Incharge.</div>';
+    return;
+  }
+
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Bus Number</th>
+      <th>Route Number</th>
+      <th>Route Name</th>
+      <th>Assigned Bus Incharge</th>
+      <th>Students</th>
+      <th>Actions</th>
+    </tr>
+    ${db.buses.map((b, idx) => {
+      const stuCount = db.students.filter(s => s.busId === b.id).length;
+      const incharges = db.users.filter(u => u.busId === b.id && u.role === 'incharge');
+      const inchargeDisplay = incharges.length
+        ? incharges.map(u => `<b>${esc(u.name)}</b> <span class="muted">(${esc(u.id)})</span>`).join('<br>')
+        : `<b>${esc(b.incharge || 'Unassigned')}</b>`;
+
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><b>${esc(b.name)}</b></td>
+        <td><code>${esc(b.routeNo || b.id)}</code></td>
+        <td>${esc(b.route || '-')}</td>
+        <td>${inchargeDisplay}</td>
+        <td><span class="pill present">${stuCount} Students</span></td>
+        <td>
+          <div class="actions">
+            <button class="sm" onclick="viewBusStudentsListModal('${b.id}')">📋 View Students Name List</button>
+            <button class="secondary sm" onclick="viewBusInchargeModal('${b.id}')">👤 View Bus Incharge</button>
+            <button class="secondary sm" onclick="assignBusInchargeModal('${b.id}')">🔑 Assign Bus Incharge</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}
+  </table></div>`;
+}
+
+function viewBusStudentsListModal(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  if (!b) return;
+  const students = db.students.filter(s => s.busId === busId);
+
+  openModal(`
+    <div class="row">
+      <h2>Students Name List — ${esc(b.name)} (${esc(b.routeNo || b.id)})</h2>
+      <button class="secondary sm" onclick="closeModal()">Close</button>
+    </div>
+    <div class="notice">
+      <b>Route:</b> ${esc(b.route || '-')} &nbsp;|&nbsp;
+      <b>Total Travelling Students:</b> ${students.length}
+    </div>
+    ${students.length ? `
+      <div class="table-wrap"><table>
+        <tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Year</th><th>Boarding Point</th><th>Email / Mobile</th><th>Actions</th></tr>
+        ${students.map((s, i) => `<tr>
+          <td>${i + 1}</td>
+          <td><code><b>${esc(s.id)}</b></code></td>
+          <td><b>${esc(s.name)}</b></td>
+          <td>${esc(s.year || '-')}</td>
+          <td>${esc(s.stop)}</td>
+          <td>${esc(s.contact || '-')}</td>
+          <td>
+            <div class="actions">
+              <button class="secondary sm" onclick="editStudentModal('${s.id}', () => viewBusStudentsListModal('${busId}'))">Edit</button>
+              <button class="danger sm" onclick="deleteStudentSynced('${s.id}', () => viewBusStudentsListModal('${busId}'))">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </table></div>
+    ` : '<div class="empty">No students registered for this bus yet.</div>'}
+  `);
+}
+
+function viewBusInchargeModal(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  if (!b) return;
+  const incharges = db.users.filter(u => u.busId === busId && u.role === 'incharge');
+  const drivers = db.drivers.filter(d => d.busId === busId);
+
+  openModal(`
+    <div class="row">
+      <h2>Bus Incharge Details — ${esc(b.name)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Close</button>
+    </div>
+    <div class="notice">
+      <b>Bus:</b> ${esc(b.name)} &nbsp;|&nbsp; <b>Route No:</b> ${esc(b.routeNo || b.id)} &nbsp;|&nbsp; <b>Route:</b> ${esc(b.route || '-')}
+    </div>
+    <h3>Assigned Bus Incharge(s)</h3>
+    ${incharges.length ? `
+      <table>
+        <tr><th>S.No</th><th>Incharge Name</th><th>Bus Username</th><th>Password</th></tr>
+        ${incharges.map((u, i) => `<tr>
+          <td>${i + 1}</td>
+          <td><b>${esc(u.name)}</b></td>
+          <td><code>${esc(u.id)}</code></td>
+          <td><code>${esc(u.password)}</code></td>
+        </tr>`).join('')}
+      </table>
+    ` : `<p><b>Primary Incharge:</b> ${esc(b.incharge || 'Not Assigned')}</p>`}
+    <br>
+    <h3>Assigned Driver(s)</h3>
+    <p>${drivers.length ? drivers.map(d => esc(d.name)).join(', ') : '<span class="muted">No drivers assigned.</span>'}</p>
+    <div class="actions" style="margin-top:14px">
+      <button onclick="assignBusInchargeModal('${busId}')">Assign / Add Bus Incharge</button>
+    </div>
+  `);
+}
+
+function assignBusInchargeModal(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  if (!b) return;
+  const incharges = db.users.filter(u => u.busId === busId && u.role === 'incharge');
+
+  openModal(`
+    <div class="row">
+      <h2>Assign Bus Incharge — ${esc(b.name)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <p class="muted">Set Bus Incharge Username & Password for <b>${esc(b.name)}</b>.</p>
+    <label>Bus Incharge Full Name</label>
+    <input id="assignIncName" placeholder="e.g. Suresh K">
+    <label>Bus Username</label>
+    <input id="assignIncUser" placeholder="e.g. bus110">
+    <label>Password</label>
+    <input id="assignIncPass" placeholder="Set password">
+    <button onclick="saveAssignedIncharge('${busId}')">Save & Assign Incharge</button>
+    ${incharges.length ? `
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <h3>Currently Assigned Incharges</h3>
+      <table>
+        <tr><th>Name</th><th>Bus Username</th><th>Action</th></tr>
+        ${incharges.map(u => `<tr>
+          <td>${esc(u.name)}</td>
+          <td><code>${esc(u.id)}</code></td>
+          <td><button class="danger sm" onclick="removeInchargeUser('${u.id}','${busId}')">Remove</button></td>
+        </tr>`).join('')}
+      </table>
+    ` : ''}
+  `);
+}
+
+async function saveAssignedIncharge(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  const name = document.getElementById('assignIncName').value.trim();
+  const uid = document.getElementById('assignIncUser').value.trim().toLowerCase();
+  const pw = document.getElementById('assignIncPass').value;
+
+  if (!name || !uid || !pw) return alert('Please fill Incharge Name, Bus Username, and Password.');
+  if (db.users.some(u => u.id.toLowerCase() === uid)) return alert('This Bus Username already exists.');
+
+  db.users.push({ id: uid, password: pw, name, role: 'incharge', busId });
+  if (b) b.incharge = name;
+
+  applyHeaderBranding();
+  await persistDB();
+  await syncInchargeCredential(uid, pw, name, busId, b?.name || busId);
+  refreshAll(false);
+  assignBusInchargeModal(busId);
+  alert(`Bus Incharge "${name}" assigned with username "${uid}".`);
+}
+
+async function removeInchargeUser(uid, busId) {
+  if (!confirm('Remove this Bus Incharge login?')) return;
+  db.users = db.users.filter(u => u.id !== uid);
+  try {
+    await fbDb.collection('inchargeAccounts').doc(uid.toLowerCase()).delete();
+  } catch (e) {
+    console.error(e);
+  }
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  assignBusInchargeModal(busId);
+}
+
+async function addBus() {
+  const name = document.getElementById('busName').value.trim();
+  const routeNo = document.getElementById('busRouteNo').value.trim();
+  const route = document.getElementById('busRoute').value.trim();
+  const incharge = document.getElementById('inName').value.trim();
+  const userId = document.getElementById('inUser').value.trim().toLowerCase();
+  const pass = document.getElementById('inPass').value;
+
+  if (!name || !incharge || !userId || !pass) {
+    return alert('Please fill Bus Name, Incharge Name, Bus Username, and Password.');
+  }
+  if (db.users.some(u => u.id.toLowerCase() === userId)) {
+    return alert('This Bus Username already exists.');
+  }
+
+  const busId = 'BUS_' + (routeNo || name).replace(/[^A-Za-z0-9]/g, '_').toUpperCase() + '_' + Date.now().toString().slice(-3);
+  db.buses.push({ id: busId, name, routeNo: routeNo || name, route: route || 'General Route', incharge });
+  db.users.push({ id: userId, password: pass, name: incharge, role: 'incharge', busId });
+
+  ['busName', 'busRouteNo', 'busRoute', 'inName', 'inUser', 'inPass'].forEach(id => document.getElementById(id).value = '');
+  applyHeaderBranding();
+  await persistDB();
+  await syncInchargeCredential(userId, pass, incharge, busId, name);
+  refreshAll(false);
+  showBusSubView('viewAll');
+  alert('Bus & Incharge login saved.');
+}
+
+async function addDriver() {
+  const busId = document.getElementById('driverBus').value;
+  const name = document.getElementById('driverName').value.trim();
+  if (!busId || !name) return alert('Select a bus and enter Driver Name.');
+
+  db.drivers.push({ id: 'DRV_' + Date.now(), busId, name });
+  document.getElementById('driverName').value = '';
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert('Driver added to bus.');
+}
+
+function renderBuses() {
+  const regTotalEl = document.getElementById('regBusTotal');
+  if (regTotalEl) regTotalEl.textContent = db.buses.length;
+  const wrap = document.getElementById('busTable');
+  if (!wrap) return;
+  if (!db.buses.length) {
+    wrap.innerHTML = '<div class="empty">No buses registered yet.</div>';
+    return;
+  }
+
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Bus Number</th>
+      <th>Route No</th>
+      <th>Route Name</th>
+      <th>Bus Driver Name</th>
+      <th>Bus Incharge</th>
+      <th>Students</th>
+      <th>Actions</th>
+    </tr>
+    ${db.buses.map((b, idx) => {
+      const drvList = db.drivers.filter(d => d.busId === b.id).map(d => esc(d.name)).join(', ') || '-';
+      const usr = db.users.find(u => u.busId === b.id);
+      const stuCnt = db.students.filter(s => s.busId === b.id).length;
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><b>${esc(b.name)}</b></td>
+        <td><code>${esc(b.routeNo || b.id)}</code></td>
+        <td>${esc(b.route || '-')}</td>
+        <td>${drvList}</td>
+        <td>${esc(b.incharge)} <span class="muted">(${esc(usr?.id || '-')})</span></td>
+        <td><b>${stuCnt}</b></td>
+        <td>
+          <div class="actions">
+            <button class="secondary sm" onclick="viewBusStudentsListModal('${b.id}')">View Students</button>
+            <button class="secondary sm" onclick="viewBusInchargeModal('${b.id}')">Incharge</button>
+            <button class="secondary sm" onclick="editBusModal('${b.id}')">Edit</button>
+            <button class="danger sm" onclick="deleteBus('${b.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}
+  </table></div>`;
+}
+
+function renderInchargeAuditLogs() {
+  const wrap = document.getElementById('inchargeAuditLogTable');
+  const logs = db.auditLogs || [];
+  const cntEl = document.getElementById('busChangesCount');
+  if (cntEl) cntEl.textContent = logs.length;
+  if (!wrap) return;
+
+  if (!logs.length) {
+    wrap.innerHTML = '<div class="empty">No bus detail or student roster changes logged yet.</div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>Timestamp</th><th>User (Incharge)</th><th>Bus</th><th>Action</th><th>Details</th><th>Actions</th></tr>
+    ${logs.slice(0, 50).map(l => `<tr>
+      <td style="white-space:nowrap"><b>${esc(l.timestamp)}</b></td>
+      <td><b>${esc(l.user)}</b> <span class="muted">(${esc(l.username || 'incharge')})</span></td>
+      <td><b>${esc(l.busName || l.busId)}</b></td>
+      <td><span class="pill locked-pill">${esc(l.action)}</span></td>
+      <td>${esc(l.details)}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary sm" onclick="viewAuditChangeModal('${esc(l.id)}')">View</button>
+          <button class="secondary sm" onclick="editAuditChangeModal('${esc(l.id)}')">Edit</button>
+          <button class="danger sm" onclick="deleteAndRevertAuditChange('${esc(l.id)}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function viewAuditChangeModal(logId) {
+  const l = (db.auditLogs || []).find(x => x.id === logId);
+  if (!l) return;
+  const b = db.buses.find(x => x.id === l.busId);
+  const drivers = db.drivers.filter(d => d.busId === l.busId).map(d => d.name).join(', ') || 'None';
+
+  openModal(`
+    <div class="row">
+      <h2>Change Details — ${esc(l.action)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Close</button>
+    </div>
+    <div class="notice">
+      <b>Timestamp:</b> ${esc(l.timestamp)} &nbsp;|&nbsp;
+      <b>Incharge:</b> ${esc(l.user)} (${esc(l.username || 'incharge')}) &nbsp;|&nbsp;
+      <b>Bus:</b> ${esc(l.busName || l.busId)}
+    </div>
+    <p><b>Recorded Change:</b> ${esc(l.details)}</p>
+    <p><b>Current Bus Number:</b> ${esc(b?.name || '-')}</p>
+    <p><b>Current Route No & Name:</b> <code>${esc(b?.routeNo || '-')}</code> — ${esc(b?.route || '-')}</p>
+    <p><b>Current Incharge Name:</b> ${esc(b?.incharge || '-')}</p>
+    <p><b>Current Driver(s):</b> ${esc(drivers)}</p>
+    <div class="actions" style="margin-top:16px">
+      <button class="secondary" onclick="editAuditChangeModal('${esc(l.id)}')">Edit</button>
+      <button class="danger" onclick="deleteAndRevertAuditChange('${esc(l.id)}')">Delete & Revert Change</button>
+    </div>
+  `);
+}
+
+function editAuditChangeModal(logId) {
+  const l = (db.auditLogs || []).find(x => x.id === logId);
+  if (!l) return;
+  const b = db.buses.find(x => x.id === l.busId) || { name: '', routeNo: '', route: '', incharge: '' };
+  const drvNames = db.drivers.filter(d => d.busId === l.busId).map(d => d.name).join(', ');
+
+  openModal(`
+    <div class="row">
+      <h2>Edit Incharge Change — ${esc(l.busName || l.busId)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <label>Bus Number / Name</label>
+    <input id="chgEditBusName" value="${esc(b.name || '')}">
+    <label>Route Number</label>
+    <input id="chgEditRouteNo" value="${esc(b.routeNo || '')}">
+    <label>Route Name</label>
+    <input id="chgEditRoute" value="${esc(b.route || '')}">
+    <label>Incharge Name</label>
+    <input id="chgEditIncharge" value="${esc(b.incharge || '')}">
+    <label>Driver Name(s) (Comma separated)</label>
+    <input id="chgEditDrivers" value="${esc(drvNames)}">
+    <label>Change Summary Note</label>
+    <input id="chgEditDetails" value="${esc(l.details || '')}">
+    <div class="actions" style="margin-top:14px">
+      <button class="success" onclick="saveEditedAuditChange('${esc(l.id)}')">💾 Save Edited Details</button>
+    </div>
+  `);
+}
+
+async function saveEditedAuditChange(logId) {
+  const l = (db.auditLogs || []).find(x => x.id === logId);
+  if (!l) return;
+  const b = db.buses.find(x => x.id === l.busId);
+  if (b) {
+    b.name = document.getElementById('chgEditBusName').value.trim() || b.name;
+    b.routeNo = document.getElementById('chgEditRouteNo').value.trim() || b.routeNo;
+    b.route = document.getElementById('chgEditRoute').value.trim();
+    b.incharge = document.getElementById('chgEditIncharge').value.trim() || b.incharge;
+    l.busName = b.name;
+
+    const usr = db.users.find(u => u.busId === l.busId && u.role === 'incharge');
+    if (usr) {
+      usr.name = b.incharge;
+      await syncInchargeCredential(usr.id, usr.password, usr.name, l.busId, b.name);
+    }
+
+    const drvRaw = document.getElementById('chgEditDrivers').value.trim();
+    db.drivers = db.drivers.filter(d => d.busId !== l.busId);
+    if (drvRaw) {
+      drvRaw.split(',').map(x => x.trim()).filter(Boolean).forEach((dName, i) => {
+        db.drivers.push({ id: 'DRV_' + Date.now() + '_' + i, busId: l.busId, name: dName });
+      });
+    }
+  }
+
+  l.details = document.getElementById('chgEditDetails').value.trim() || l.details;
+  l.editedByAdminAt = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+  applyHeaderBranding();
+  await persistDB();
+  closeModal();
+  refreshAll(false);
+  alert('✅ Change updated and synced to Bus Incharge panel.');
+}
+
+async function deleteAndRevertAuditChange(logId) {
+  const idx = (db.auditLogs || []).findIndex(x => x.id === logId);
+  if (idx === -1) return;
+  if (!confirm('Delete this change? It will be removed and rolled back so it will not reappear in the Incharge panel.')) return;
+
+  const entry = db.auditLogs[idx];
+
+  if (entry.rollback) {
+    const rb = entry.rollback;
+    const busId = entry.busId;
+
+    if (rb.bus) {
+      const bIdx = db.buses.findIndex(x => x.id === busId);
+      if (bIdx !== -1) db.buses[bIdx] = rb.bus;
+      else db.buses.push(rb.bus);
+
+      const usr = db.users.find(u => u.busId === busId && u.role === 'incharge');
+      if (usr && rb.inchargeUserName) {
+        usr.name = rb.inchargeUserName;
+        await syncInchargeCredential(usr.id, usr.password, usr.name, busId, rb.bus.name);
+      }
+    }
+
+    if (Array.isArray(rb.drivers)) {
+      db.drivers = db.drivers.filter(d => d.busId !== busId).concat(rb.drivers);
+    }
+
+    if (Array.isArray(rb.students)) {
+      db.students = db.students.filter(s => s.busId !== busId).concat(rb.students);
+    }
+  }
+
+  db.auditLogs.splice(idx, 1);
+  applyHeaderBranding();
+  await persistDB();
+  closeModal();
+  refreshAll(false);
+  alert('🗑️ Change deleted & reverted to previous state.');
+}
+
+function editBusModal(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  if (!b) return;
+  const usr = db.users.find(u => u.busId === busId) || { id: '', password: '' };
+  const drivers = db.drivers.filter(d => d.busId === busId);
+
+  openModal(`
+    <div class="row">
+      <h2>Edit Bus — ${esc(b.name)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <label>Bus Number / Name</label>
+    <input id="editBusName" value="${esc(b.name)}">
+    <label>Route Number (Student ID Prefix e.g. 110)</label>
+    <input id="editBusRouteNo" value="${esc(b.routeNo || '')}">
+    <label>Route Name</label>
+    <input id="editBusRoute" value="${esc(b.route || '')}">
+    <div class="grid">
+      <div>
+        <label>Incharge Name</label>
+        <input id="editInName" value="${esc(b.incharge)}">
+      </div>
+      <div>
+        <label>Bus Username</label>
+        <input id="editInUser" value="${esc(usr.id)}">
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="editInPass" value="${esc(usr.password)}">
+      </div>
+    </div>
+    <h3>Edit / Delete Drivers</h3>
+    ${drivers.map(d => `
+      <div class="row" style="margin-bottom:8px">
+        <input style="margin:0;flex:1" data-edit-drv="${d.id}" value="${esc(d.name)}">
+        <button class="danger sm" onclick="deleteDriver('${d.id}','${busId}')">Delete</button>
+      </div>
+    `).join('') || '<p class="muted">No drivers assigned.</p>'}
+    <div class="actions" style="margin-top:16px">
+      <button onclick="saveBusEdits('${busId}')">Save Changes</button>
+    </div>
+  `);
+}
+
+async function saveBusEdits(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  if (!b) return;
+  b.name = document.getElementById('editBusName').value.trim() || b.name;
+  b.routeNo = document.getElementById('editBusRouteNo').value.trim() || b.routeNo;
+  b.route = document.getElementById('editBusRoute').value.trim();
+  b.incharge = document.getElementById('editInName').value.trim() || b.incharge;
+
+  const newUid = document.getElementById('editInUser').value.trim().toLowerCase();
+  const newPass = document.getElementById('editInPass').value;
+  let usr = db.users.find(u => u.busId === busId);
+  if (usr) {
+    const oldUid = usr.id;
+    usr.id = newUid || usr.id;
+    usr.password = newPass || usr.password;
+    usr.name = b.incharge;
+    if (oldUid && oldUid !== usr.id) {
+      try { await fbDb.collection('inchargeAccounts').doc(oldUid).delete(); } catch (e) {}
+    }
+    await syncInchargeCredential(usr.id, usr.password, usr.name, busId, b.name);
+  }
+
+  document.querySelectorAll('[data-edit-drv]').forEach(inp => {
+    const d = db.drivers.find(x => x.id === inp.dataset.editDrv);
+    if (d && inp.value.trim()) d.name = inp.value.trim();
+  });
+
+  applyHeaderBranding();
+  await persistDB();
+  closeModal();
+  refreshAll(false);
+  alert('Bus details updated.');
+}
+
+async function deleteDriver(drvId, busId) {
+  db.drivers = db.drivers.filter(d => d.id !== drvId);
+  applyHeaderBranding();
+  await persistDB();
+  editBusModal(busId);
+  refreshAll(false);
+}
+
+async function deleteBus(busId) {
+  if (!confirm('Delete this bus along with its drivers, students, and attendance records?')) return;
+  const busIncharges = db.users.filter(u => u.busId === busId && u.role === 'incharge');
+  for (const u of busIncharges) {
+    try { await fbDb.collection('inchargeAccounts').doc(u.id.toLowerCase()).delete(); } catch (e) {}
+  }
+  db.buses = db.buses.filter(b => b.id !== busId);
+  db.users = db.users.filter(u => u.busId !== busId);
+  db.drivers = db.drivers.filter(d => d.busId !== busId);
+  db.students = db.students.filter(s => s.busId !== busId);
+  db.studentAttendance = db.studentAttendance.filter(a => a.busId !== busId);
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+}
+
+function previewNextAdminStuId() {
+  const busId = document.getElementById('studentBus')?.value;
+  const inp = document.getElementById('adminAutoStuId');
+  if (inp && busId) {
+    inp.value = generateNextStudentId(busId);
+  }
+}
+
+async function addStudent() {
+  const busId = document.getElementById('studentBus').value;
+  const name = document.getElementById('studentName').value.trim();
+  const year = document.getElementById('studentYear').value;
+  const stop = document.getElementById('studentStop').value.trim();
+  const contact = document.getElementById('studentContact').value.trim();
+
+  if (!busId || !name || !stop) {
+    return alert('Please select Bus and enter Student Name and Boarding Point.');
+  }
+
+  const stuId = generateNextStudentId(busId);
+  db.students.push({ id: stuId, busId, name, year, stop, contact: contact || '-' });
+
+  document.getElementById('studentName').value = '';
+  document.getElementById('studentStop').value = '';
+  document.getElementById('studentContact').value = '';
+
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert(`Student "${name}" added (${stuId}).`);
+}
+
+let adminBulkDraft = [];
+
+function downloadSampleStudentTemplate() {
+  const sampleRows = [
+    { 'Student Name': 'Rohith', 'Year': 'III Year', 'Boarding Point': 'Chettipalayam', 'Email ID': 'rohith@kit.edu', 'Mobile Number': '9876543210' },
+    { 'Student Name': 'Gokul', 'Year': 'II Year', 'Boarding Point': 'Kovilvazhi', 'Email ID': 'gokul@kit.edu', 'Mobile Number': '9876543211' },
+    { 'Student Name': 'Divya', 'Year': 'I Year', 'Boarding Point': 'Chettipalayam', 'Email ID': 'divya@kit.edu', 'Mobile Number': '9876543212' }
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Students');
+  XLSX.writeFile(wb, 'KIT_Bus_Students_GoogleForm_Template.xlsx');
+}
+
+function handleAdminExcelUpload(evt) {
+  const file = evt.target.files?.[0];
+  const busId = document.getElementById('studentBus')?.value;
+  if (!file) return;
+  if (!busId) {
+    evt.target.value = '';
+    return alert('Please select a Bus first.');
+  }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+      const parsed = rawRows.map(mapExcelRowToStudent).filter(r => r.name);
+      if (!parsed.length) {
+        return alert('No valid student rows found in the uploaded file.');
+      }
+      adminBulkDraft = parsed;
+      sortAndRenderAdminBulkPreview();
+    } catch (err) {
+      alert('Error reading Excel/CSV file. Please upload a valid .xlsx, .xls, or .csv file.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function sortAndRenderAdminBulkPreview() {
+  const busId = document.getElementById('studentBus')?.value;
+  const panel = document.getElementById('adminBulkPreviewPanel');
+  if (!adminBulkDraft.length || !busId) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  adminBulkDraft.sort((a, b) => {
+    const sCmp = String(a.stop || '').localeCompare(String(b.stop || ''), undefined, { sensitivity: 'base' });
+    return sCmp !== 0 ? sCmp : String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+  });
+
+  const { prefix, nextSeq } = getNextStudentSequence(busId);
+  let seq = nextSeq;
+  adminBulkDraft.forEach(item => {
+    let cand = formatStudentSeriesId(prefix, seq);
+    while ((db.students || []).some(s => s.id === cand)) {
+      seq++;
+      cand = formatStudentSeriesId(prefix, seq);
+    }
+    item.previewId = cand;
+    seq++;
+  });
+
+  const distinctStops = [...new Set(adminBulkDraft.map(r => r.stop).filter(Boolean))];
+  const stopSel = document.getElementById('adminFindStopSelect');
+  stopSel.innerHTML = distinctStops.map(st => `<option value="${esc(st)}">${esc(st)} (${adminBulkDraft.filter(x => x.stop === st).length})</option>`).join('');
+
+  document.getElementById('adminBulkCount').textContent = adminBulkDraft.length;
+  document.getElementById('adminBulkPreviewTable').innerHTML = `<div class="table-wrap"><table>
+    <tr>
+      <th>S.No</th>
+      <th>Auto Student ID</th>
+      <th>Student Name</th>
+      <th>Year</th>
+      <th>Boarding Point (Stop)</th>
+      <th>Email ID / Mobile</th>
+      <th>Remove</th>
+    </tr>
+    ${adminBulkDraft.map((r, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><code><b>${esc(r.previewId)}</b></code></td>
+      <td><input class="inline-edit" value="${esc(r.name)}" onchange="adminBulkDraft[${i}].name=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.year)}" onchange="adminBulkDraft[${i}].year=this.value.trim()"></td>
+      <td><input class="inline-edit" value="${esc(r.stop)}" onchange="adminBulkDraft[${i}].stop=this.value.trim();sortAndRenderAdminBulkPreview();"></td>
+      <td><input class="inline-edit" value="${esc(r.contact)}" onchange="adminBulkDraft[${i}].contact=this.value.trim()"></td>
+      <td><button class="danger sm" onclick="adminBulkDraft.splice(${i},1);sortAndRenderAdminBulkPreview();">✕</button></td>
+    </tr>`).join('')}
+  </table></div>`;
+
+  panel.classList.remove('hidden');
+}
+
+function bulkRenameAdminStop() {
+  const targetStop = document.getElementById('adminFindStopSelect').value;
+  const fixedStop = document.getElementById('adminReplaceStopInput').value.trim();
+  if (!targetStop || !fixedStop) return alert('Select a boarding point and enter the corrected name.');
+  adminBulkDraft.forEach(r => {
+    if (r.stop === targetStop) r.stop = fixedStop;
+  });
+  document.getElementById('adminReplaceStopInput').value = '';
+  sortAndRenderAdminBulkPreview();
+}
+
+function clearAdminBulkPreview() {
+  adminBulkDraft = [];
+  const inp = document.getElementById('adminExcelInput');
+  if (inp) inp.value = '';
+  document.getElementById('adminBulkPreviewPanel')?.classList.add('hidden');
+}
+
+async function saveAdminBulkStudents() {
+  const busId = document.getElementById('studentBus')?.value;
+  if (!busId || !adminBulkDraft.length) return;
+
+  sortAndRenderAdminBulkPreview();
+  adminBulkDraft.forEach(item => {
+    if (!item.name) return;
+    db.students.push({
+      id: item.previewId,
+      busId,
+      name: item.name,
+      year: item.year || '-',
+      stop: item.stop || 'Unspecified Stop',
+      contact: item.contact || '-'
+    });
+  });
+
+  const count = adminBulkDraft.length;
+  clearAdminBulkPreview();
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert(`✅ ${count} students imported with sequential IDs!`);
+}
+
+function renderStudentsReport() {
+  const filterBus = document.getElementById('stuReportBusFilter')?.value || 'all';
+  const query = (document.getElementById('stuReportSearch')?.value || '').trim().toLowerCase();
+
+  document.getElementById('srTotalBuses').textContent = db.buses.length;
+  document.getElementById('srTotalStudents').textContent = db.students.length;
+
+  const targetBuses = filterBus === 'all' ? db.buses : db.buses.filter(b => b.id === filterBus);
+  const container = document.getElementById('busSectionAccordions');
+  if (!targetBuses.length) {
+    container.innerHTML = '<div class="empty">No buses available.</div>';
+    return;
+  }
+
+  container.innerHTML = targetBuses.map((b, bIdx) => {
+    let busStudents = db.students.filter(s => s.busId === b.id);
+    if (query) {
+      busStudents = busStudents.filter(s =>
+        s.name.toLowerCase().includes(query) ||
+        s.id.toLowerCase().includes(query) ||
+        String(s.year || '').toLowerCase().includes(query) ||
+        s.stop.toLowerCase().includes(query)
+      );
+    }
+
+    const shouldOpen = filterBus !== 'all' || Boolean(query) || bIdx === 0;
+    return `
+      <details class="bus-accordion" ${shouldOpen ? 'open' : ''}>
+        <summary>
+          <div>
+            🚌 ${esc(b.name)} &nbsp;<span class="muted">(${esc(b.routeNo || b.id)} • ${esc(b.route || '-')})</span>
+            &nbsp;—&nbsp;<span style="font-size:12px;color:#47566e">Incharge: ${esc(b.incharge || '-')}</span>
+          </div>
+          <div class="actions" onclick="event.stopPropagation()">
+            <span class="pill present">${busStudents.length} Students</span>
+            <button class="secondary sm" onclick="downloadSingleBusStudentsExcel('${b.id}')">⬇ Download Excel</button>
+          </div>
+        </summary>
+        <div class="accordion-body">
+          ${busStudents.length ? `
+            <div class="table-wrap"><table>
+              <tr>
+                <th>S.No</th>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Year</th>
+                <th>Boarding Point</th>
+                <th>Email / Mobile</th>
+                <th class="no-print">Actions</th>
+              </tr>
+              ${busStudents.map((s, idx) => `<tr>
+                <td>${idx + 1}</td>
+                <td><code><b>${esc(s.id)}</b></code></td>
+                <td><b>${esc(s.name)}</b></td>
+                <td>${esc(s.year || '-')}</td>
+                <td>${esc(s.stop)}</td>
+                <td>${esc(s.contact || '-')}</td>
+                <td class="no-print">
+                  <div class="actions">
+                    <button class="secondary sm" onclick="viewStudentModal('${s.id}')">View</button>
+                    <button class="secondary sm" onclick="editStudentModal('${s.id}')">Edit</button>
+                    <button class="danger sm" onclick="deleteStudentSynced('${s.id}')">Delete</button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+            </table></div>
+          ` : '<div class="empty">No students in this bus section.</div>'}
+        </div>
+      </details>`;
+  }).join('');
+}
+
+function toggleAllAccordions(openState) {
+  document.querySelectorAll('details.bus-accordion').forEach(d => { d.open = openState; });
+}
+
+function viewStudentModal(stuId) {
+  const s = db.students.find(x => x.id === stuId);
+  if (!s) return;
+  const b = db.buses.find(x => x.id === s.busId);
+  const logs = db.studentAttendance.filter(x => x.studentId === stuId);
+  const p = logs.filter(x => x.status === 'Present').length;
+  const a = logs.filter(x => x.status === 'Absent').length;
+
+  openModal(`
+    <div class="row">
+      <h2>Student Profile — ${esc(s.name)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Close</button>
+    </div>
+    <div class="notice">
+      <b>Student ID:</b> <code>${esc(s.id)}</code> &nbsp;|&nbsp;
+      <b>Bus:</b> ${esc(b?.name || s.busId)} (${esc(b?.routeNo || '')})
+    </div>
+    <p><b>Student Name:</b> ${esc(s.name)}</p>
+    <p><b>Year of Study:</b> ${esc(s.year || '-')}</p>
+    <p><b>Boarding Point:</b> ${esc(s.stop)}</p>
+    <p><b>Email / Mobile:</b> ${esc(s.contact || '-')}</p>
+    <p><b>Attendance Summary:</b> <span class="pill present">Present: ${p}</span> &nbsp; <span class="pill absent">Absent: ${a}</span></p>
+  `);
+}
+
+function editStudentModal(stuId, afterCallback = null) {
+  const s = db.students.find(x => x.id === stuId);
+  if (!s) return;
+  window._afterStudentEdit = afterCallback;
+
+  openModal(`
+    <div class="row">
+      <h2>Edit Student — ${esc(s.id)}</h2>
+      <button class="secondary sm" onclick="closeModal()">Cancel</button>
+    </div>
+    <label>Student ID</label>
+    <input value="${esc(s.id)}" readonly style="background:#f3f6fa">
+    <label>Assigned Bus</label>
+    <select id="editStuBus">
+      ${db.buses.map(b => `<option value="${b.id}" ${b.id === s.busId ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+    </select>
+    <label>Student Name</label>
+    <input id="editStuName" value="${esc(s.name)}">
+    <label>Year of Study</label>
+    <input id="editStuYear" value="${esc(s.year || '')}">
+    <label>Boarding Point</label>
+    <input id="editStuStop" value="${esc(s.stop)}">
+    <label>Email / Mobile</label>
+    <input id="editStuContact" value="${esc(s.contact || '')}">
+    <div class="actions" style="margin-top:14px">
+      <button onclick="saveStudentEdit('${stuId}')">Save & Sync</button>
+    </div>
+  `);
+}
+
+async function saveStudentEdit(stuId) {
+  const s = db.students.find(x => x.id === stuId);
+  if (!s) return;
+  const newBusId = document.getElementById('editStuBus').value;
+  const name = document.getElementById('editStuName').value.trim();
+  const year = document.getElementById('editStuYear').value.trim();
+  const stop = document.getElementById('editStuStop').value.trim();
+  const contact = document.getElementById('editStuContact').value.trim();
+  if (!name || !stop) return alert('Name and Boarding Point are required.');
+
+  s.busId = newBusId;
+  s.name = name;
+  s.year = year || '-';
+  s.stop = stop;
+  s.contact = contact || '-';
+
+  applyHeaderBranding();
+  await persistDB();
+  closeModal();
+  refreshAll(false);
+  if (typeof window._afterStudentEdit === 'function') {
+    const fn = window._afterStudentEdit;
+    window._afterStudentEdit = null;
+    fn();
+  }
+  alert('Student record updated.');
+}
+
+async function deleteStudentSynced(stuId, afterCallback = null) {
+  if (!confirm('Delete this student? It will also be removed from the Bus Incharge list.')) return;
+  db.students = db.students.filter(s => s.id !== stuId);
+  db.studentAttendance = db.studentAttendance.filter(a => a.studentId !== stuId);
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  if (typeof afterCallback === 'function') afterCallback();
+}
+
+function formatLocalDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function getDatesInRange(from, to) {
+  const list = [];
+  const cur = new Date(`${from}T12:00:00`);
+  const end = new Date(`${to}T12:00:00`);
+  if (Number.isNaN(cur.getTime()) || Number.isNaN(end.getTime())) return [from];
+  if (cur > end) return [from];
+  while (cur <= end && list.length < 62) {
+    list.push(formatLocalDate(cur));
+    cur.setDate(cur.getDate() + 1);
+  }
+  return list;
+}
+
+function countPeriodAttendance(studentIds, date, period) {
+  let p = 0, a = 0;
+  studentIds.forEach(sid => {
+    const rec = db.studentAttendance.find(x => x.studentId === sid && x.date === date && (x.period || 'FN') === period);
+    if (rec?.status === 'Present') p++;
+    else if (rec?.status === 'Absent') a++;
+  });
+  return { p, a };
+}
+
+function renderDaily() {
+  const from = document.getElementById('dailyFromDate').value || todayStr();
+  const to = document.getElementById('dailyToDate').value || from;
+  const periodFilter = document.getElementById('dailyPeriod')?.value || 'ALL';
+  const busFilter = document.getElementById('dailyBus').value || 'all';
+  const area = document.getElementById('dailyReportArea');
+  const dates = getDatesInRange(from, to);
+
+  if (busFilter === 'all') {
+    let totP = 0, totA = 0;
+    const rows = [];
+
+    dates.forEach(d => {
+      const hol = isHoliday(d);
+      db.buses.forEach(b => {
+        const bStudents = db.students.filter(s => s.busId === b.id);
+        const bStuIds = bStudents.map(s => s.id);
+        if (hol) {
+          rows.push(`<tr>
+            <td>${rows.length + 1}</td><td>${esc(d)}</td><td><b>${esc(b.name)}</b></td>
+            <td><code>${esc(b.routeNo || b.id)}</code></td><td>${esc(b.route || '-')}</td>
+            <td><b>${bStudents.length}</b></td><td colspan="2"><span class="pill holiday-pill">HOLIDAY (${esc(hol.reason)})</span></td>
+          </tr>`);
+        } else {
+          const fnCounts = countPeriodAttendance(bStuIds, d, 'FN');
+          const anCounts = countPeriodAttendance(bStuIds, d, 'AN');
+          let presentHTML = '', absentHTML = '';
+          if (periodFilter === 'FN') {
+            totP += fnCounts.p; totA += fnCounts.a;
+            presentHTML = `<span class="pill present">${fnCounts.p}</span>`;
+            absentHTML = `<span class="pill absent">${fnCounts.a}</span>`;
+          } else if (periodFilter === 'AN') {
+            totP += anCounts.p; totA += anCounts.a;
+            presentHTML = `<span class="pill present">${anCounts.p}</span>`;
+            absentHTML = `<span class="pill absent">${anCounts.a}</span>`;
+          } else {
+            totP += fnCounts.p + anCounts.p; totA += fnCounts.a + anCounts.a;
+            presentHTML = `<span class="pill present">FN: ${fnCounts.p}</span> &nbsp; <span class="pill present">AN: ${anCounts.p}</span>`;
+            absentHTML = `<span class="pill absent">FN: ${fnCounts.a}</span> &nbsp; <span class="pill absent">AN: ${anCounts.a}</span>`;
+          }
+          rows.push(`<tr>
+            <td>${rows.length + 1}</td><td>${esc(d)}</td><td><b>${esc(b.name)}</b></td>
+            <td><code>${esc(b.routeNo || b.id)}</code></td><td>${esc(b.route || '-')}</td>
+            <td><b>${bStudents.length}</b></td><td>${presentHTML}</td><td>${absentHTML}</td>
+          </tr>`);
+        }
+      });
+    });
+
+    area.innerHTML = `
+      <div class="print-title"><h2>KIT Transports — Daily Bus Attendance Report</h2><p>Date: ${esc(from)}${from !== to ? ' to ' + esc(to) : ''} | Period: ${esc(periodFilter)}</p></div>
+      <div class="grid stat-grid-screen">
+        <div class="stat"><b>${db.buses.length}</b><span>Total Buses</span></div>
+        <div class="stat"><b>${totP}</b><span>Total Present Count</span></div>
+        <div class="stat"><b>${totA}</b><span>Total Absent Count</span></div>
+        <div class="stat"><b>${totP + totA}</b><span>Total Marked Entries</span></div>
+      </div><br class="no-print">
+      <div class="table-wrap"><table>
+        <tr><th>S.No</th><th>Date</th><th>Bus Number</th><th>Bus Route No</th><th>Bus Route Name</th><th>Total Strength</th><th>Total Present Count</th><th>Total Absent Count</th></tr>
+        ${rows.join('') || '<tr><td colspan="8" class="empty">No data found.</td></tr>'}
+      </table></div>`;
+  } else {
+    const bus = db.buses.find(b => b.id === busFilter);
+    if (!bus) {
+      area.innerHTML = '<div class="panel empty">Selected bus was not found. Please sync and try again.</div>';
+      return;
+    }
+    const students = db.students.filter(s => s.busId === busFilter);
+    // For a particular bus, the selected From Date is the attendance-sheet date.
+    const targetDate = from;
+    const hol = isHoliday(targetDate);
+    const fnCounts = countPeriodAttendance(students.map(s => s.id), targetDate, 'FN');
+    const anCounts = countPeriodAttendance(students.map(s => s.id), targetDate, 'AN');
+    const pCount = hol ? 0 : periodFilter === 'FN' ? fnCounts.p : periodFilter === 'AN' ? anCounts.p : fnCounts.p + anCounts.p;
+    const aCount = hol ? 0 : periodFilter === 'FN' ? fnCounts.a : periodFilter === 'AN' ? anCounts.a : fnCounts.a + anCounts.a;
+
+    const stuRows = students.map((s, idx) => {
+      if (hol) return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td colspan="${periodFilter === 'ALL' ? 2 : 1}"><span class="pill holiday-pill">HOLIDAY</span></td></tr>`;
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === targetDate && (x.period || 'FN') === 'AN');
+      const fnSt = fnRec?.status || '-';
+      const anSt = anRec?.status || '-';
+      const fnBadge = fnSt === '-' ? '<span class="muted">Not Marked</span>' : `<span class="pill ${fnSt === 'Present' ? 'present' : 'absent'}">${esc(fnSt)}</span>`;
+      const anBadge = anSt === '-' ? '<span class="muted">Not Marked</span>' : `<span class="pill ${anSt === 'Present' ? 'present' : 'absent'}">${esc(anSt)}</span>`;
+      if (periodFilter === 'FN') return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td>${fnBadge}</td></tr>`;
+      if (periodFilter === 'AN') return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td>${anBadge}</td></tr>`;
+      return `<tr><td>${idx + 1}</td><td><code>${esc(s.id)}</code></td><td><b>${esc(s.name)}</b></td><td>${esc(s.stop || '-')}</td><td>${fnBadge}</td><td>${anBadge}</td></tr>`;
+    }).join('');
+
+    const sheetHeaders = periodFilter === 'ALL'
+      ? '<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>FN (Morning)</th><th>AN (Evening)</th></tr>'
+      : `<tr><th>S.No</th><th>Student ID</th><th>Student Name</th><th>Boarding Point</th><th>${periodFilter === 'FN' ? 'FN (Morning)' : 'AN (Evening)'}</th></tr>`;
+
+    area.innerHTML = `
+      <div class="print-title"><h2>KIT Transports — Daily Bus Attendance Summary</h2><p>Bus: ${esc(bus.name)} (${esc(bus.routeNo || '')}) — ${esc(bus.route || '')} | Date: ${esc(targetDate)} | Strength: ${students.length} | Present: ${pCount} | Absent: ${aCount}</p></div>
+      <div class="panel">
+        <div class="row"><div><h3 style="margin:0 0 5px">${esc(bus.name)} — Route ${esc(bus.routeNo || '-')}</h3><span class="muted">${esc(bus.route || '')} · Attendance date: ${esc(targetDate)} · Period: ${esc(periodFilter)}</span></div></div>
+        ${hol ? `<div class="notice holiday" style="margin-top:14px">Campus Holiday: ${esc(hol.reason)}</div>` : ''}
+        <div class="grid stat-grid-screen" style="margin-top:14px">
+          <div class="stat"><b>${hol ? 'HOLIDAY' : pCount}</b><span>Total Present Count</span></div>
+          <div class="stat"><b>${hol ? 'HOLIDAY' : aCount}</b><span>Total Absent Count</span></div>
+          <div class="stat"><b>${students.length}</b><span>Total Bus Strength</span></div>
+          <div class="stat"><b>${hol ? '—' : pCount + aCount}</b><span>Total Marked Entries</span></div>
+        </div>
+        <div class="actions no-print" style="margin-top:16px">
+          <button type="button" onclick="toggleDailyAttendanceSheet()">📋 View Today Attendance Sheet</button>
+        </div>
+      </div>
+      <div id="dailyBusAttendanceSheet" class="panel hidden">
+        <div class="row"><div><h3 style="margin:0">Daily Attendance Sheet</h3><p class="muted" style="margin:5px 0 0">${esc(bus.name)} · Route ${esc(bus.routeNo || '-')} · ${esc(targetDate)}</p></div><button class="secondary sm no-print" onclick="printSection('dailyBusAttendanceSheet')">🖨 Print Sheet</button></div>
+        <div class="table-wrap" style="margin-top:14px"><table>${sheetHeaders}${stuRows || `<tr><td colspan="${periodFilter === 'ALL' ? 6 : 5}" class="empty">No students registered for this bus.</td></tr>`}</table></div>
+      </div>`;
+  }
+}
+
+function toggleDailyAttendanceSheet() {
+  const sheet = document.getElementById('dailyBusAttendanceSheet');
+  if (!sheet) return;
+  sheet.classList.toggle('hidden');
+  if (!sheet.classList.contains('hidden')) sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function computeBusMonthPercentages(busId, dayDates) {
+  const bStudents = db.students.filter(s => s.busId === busId);
+  let pEntries = 0, aEntries = 0;
+  dayDates.forEach(d => {
+    if (isHoliday(d)) return;
+    bStudents.forEach(s => {
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && (x.period || 'FN') === 'AN');
+      if (fnRec?.status === 'Present') pEntries++;
+      else if (fnRec?.status === 'Absent') aEntries++;
+      if (anRec?.status === 'Present') pEntries++;
+      else if (anRec?.status === 'Absent') aEntries++;
+    });
+  });
+  const totalMarked = pEntries + aEntries;
+  const presentPct = totalMarked ? ((pEntries / totalMarked) * 100).toFixed(1) : '0.0';
+  const absentPct = totalMarked ? ((aEntries / totalMarked) * 100).toFixed(1) : '0.0';
+  return {
+    strength: bStudents.length,
+    pEntries,
+    aEntries,
+    totalMarked,
+    presentPct,
+    absentPct
+  };
+}
+
+function renderMonthly() {
+  const month = document.getElementById('monthPick').value || monthStr();
+  const busFilter = document.getElementById('monthlyBus').value || 'all';
+  const area = document.getElementById('monthlyReportArea');
+
+  const [yr, mo] = month.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const dayDates = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+
+  if (busFilter === 'all') {
+    let grandP = 0, grandA = 0;
+    const rows = db.buses.map((b, idx) => {
+      const stats = computeBusMonthPercentages(b.id, dayDates);
+      grandP += stats.pEntries;
+      grandA += stats.aEntries;
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><b>${esc(b.name)}</b></td>
+        <td><code>${esc(b.routeNo || b.id)}</code></td>
+        <td>${esc(b.route || '-')}</td>
+        <td><b>${stats.strength}</b></td>
+        <td><span class="pill present">${stats.presentPct}%</span></td>
+        <td><span class="pill absent">${stats.absentPct}%</span></td>
+        <td class="no-print"><button class="sm" onclick="viewAdminBusMonthlyRegister('${b.id}')">🚌 View Bus Report</button></td>
+      </tr>`;
+    }).join('');
+
+    const grandMarked = grandP + grandA;
+    const overallPPct = grandMarked ? ((grandP / grandMarked) * 100).toFixed(1) + '%' : '0.0%';
+    const overallAPct = grandMarked ? ((grandA / grandMarked) * 100).toFixed(1) + '%' : '0.0%';
+
+    area.innerHTML = `
+      <div class="print-title"><h2>KIT Transports — Monthly Bus Attendance Percentage Report</h2><p>Month: ${esc(month)} | Overall Present: ${overallPPct} | Overall Absent: ${overallAPct}</p></div>
+      <div class="grid stat-grid-screen">
+        <div class="stat"><b>${db.buses.length}</b><span>Total Buses</span></div>
+        <div class="stat"><b style="color:var(--green)">${overallPPct}</b><span>Overall Present %</span></div>
+        <div class="stat"><b style="color:var(--red)">${overallAPct}</b><span>Overall Absent %</span></div>
+      </div><br class="no-print">
+      <div class="table-wrap"><table>
+        <tr>
+          <th>S.No</th>
+          <th>Bus Number</th>
+          <th>Bus Route No</th>
+          <th>Bus Route Name</th>
+          <th>Total Strength</th>
+          <th>Overall Present %</th>
+          <th>Overall Absent %</th>
+          <th class="no-print">View Report</th>
+        </tr>
+        ${rows || '<tr><td colspan="8" class="empty">No buses registered.</td></tr>'}
+      </table></div>`;
+  } else {
+    const bus = db.buses.find(b => b.id === busFilter);
+    const students = db.students.filter(s => s.busId === busFilter);
+    area.innerHTML = buildKangeyamRegisterHTML(bus, month, students, dayDates);
+  }
+}
+
+function exportDailyExcelAdmin() {
+  const targetDate = document.getElementById('dailyFromDate').value || todayStr();
+  const busFilter = document.getElementById('dailyBus').value || 'all';
+  const targetBuses = busFilter === 'all' ? db.buses : db.buses.filter(b => b.id === busFilter);
+  if (!targetBuses.length) return alert('No buses available.');
+
+  const rows = targetBuses.map((b, idx) => {
+    const bStudents = db.students.filter(s => s.busId === b.id);
+    const bStuIds = bStudents.map(s => s.id);
+    const hol = isHoliday(targetDate);
+    if (hol) {
+      return {
+        'S.No': idx + 1,
+        'Date': targetDate,
+        'Bus Number': b.name,
+        'Bus Route No': b.routeNo || b.id,
+        'Bus Route Name': b.route || '-',
+        'Total Strength': bStudents.length,
+        'Total Present Count': 'HOLIDAY',
+        'Total Absent Count': 'HOLIDAY'
+      };
+    }
+    const fn = countPeriodAttendance(bStuIds, targetDate, 'FN');
+    const an = countPeriodAttendance(bStuIds, targetDate, 'AN');
+    return {
+      'S.No': idx + 1,
+      'Date': targetDate,
+      'Bus Number': b.name,
+      'Bus Route No': b.routeNo || b.id,
+      'Bus Route Name': b.route || '-',
+      'Total Strength': bStudents.length,
+      'Total Present Count': `FN: ${fn.p} | AN: ${an.p}`,
+      'Total Absent Count': `FN: ${fn.a} | AN: ${an.a}`
+    };
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Daily_Report');
+  XLSX.writeFile(wb, `KIT_Daily_Bus_Report_${targetDate}.xlsx`);
+}
+
+function exportMonthlyExcelAdmin() {
+  const month = document.getElementById('monthPick').value || monthStr();
+  const busFilter = document.getElementById('monthlyBus').value || 'all';
+  const [yr, mo] = month.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const dayDates = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
+
+  const wb = XLSX.utils.book_new();
+
+  if (busFilter === 'all') {
+    const rows = db.buses.map((b, idx) => {
+      const st = computeBusMonthPercentages(b.id, dayDates);
+      return {
+        'S.No': idx + 1,
+        'Bus Number': b.name,
+        'Bus Route No': b.routeNo || b.id,
+        'Bus Route Name': b.route || '-',
+        'Total Strength': st.strength,
+        'Overall Present %': st.presentPct + '%',
+        'Overall Absent %': st.absentPct + '%'
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Monthly_All_Buses');
+  } else {
+    const bus = db.buses.find(b => b.id === busFilter);
+    const students = db.students.filter(s => s.busId === busFilter);
+    exportRegisterSingleSheetExcel(bus, month, students, dayDates);
+    return;
+  }
+
+  XLSX.writeFile(wb, `KIT_Monthly_Percentage_Report_${month}.xlsx`);
+}
+
+
+async function exportSingleBusMonthlyPDF() {
+  const busFilter = document.getElementById('monthlyBus')?.value;
+  if (!busFilter || busFilter === 'all') {
+    return alert('Please select a particular bus first (or click "View Report" on a bus) to export its 1-month PDF register.');
+  }
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+  } catch (e) {}
+  renderMonthly();
+  setTimeout(() => {
+    window.print();
+  }, 150);
+}
+
+function printSection(sectionId) {
+  window.print();
+}
+
+async function addHoliday() {
+  const date = document.getElementById('holidayDate').value;
+  const reason = document.getElementById('holidayReason').value.trim() || 'Campus Holiday';
+  if (!date) return alert('Select a holiday date.');
+  if (db.holidays.some(h => h.date === date)) return alert('This date is already marked as a holiday.');
+
+  db.holidays.push({ id: 'HOL_' + Date.now(), date, reason });
+  db.holidays.sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('holidayReason').value = '';
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert(`Date ${date} marked as Campus Holiday.`);
+}
+
+function renderHolidays() {
+  const wrap = document.getElementById('holidayTable');
+  if (!db.holidays.length) {
+    wrap.innerHTML = '<div class="empty">No campus holidays marked yet.</div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>S.No</th><th>Date</th><th>Holiday Reason</th><th>Actions</th></tr>
+    ${db.holidays.map((h, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(h.date)}</b></td>
+      <td>${esc(h.reason)}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary sm" onclick="editHoliday('${h.id}')">Edit</button>
+          <button class="danger sm" onclick="deleteHoliday('${h.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+async function editHoliday(id) {
+  const h = db.holidays.find(x => x.id === id);
+  if (!h) return;
+  const nextReason = prompt('Update Holiday Reason:', h.reason);
+  if (nextReason !== null && nextReason.trim()) {
+    h.reason = nextReason.trim();
+    applyHeaderBranding();
+  await persistDB();
+    refreshAll(false);
+  }
+}
+
+async function deleteHoliday(id) {
+  if (!confirm('Remove this Campus Holiday?')) return;
+  db.holidays = db.holidays.filter(h => h.id !== id);
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+}
+
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.add('hidden');
+}
+
+function updateAutoBadge() {
+  const isOn = document.getElementById('autoReportEnabled')?.value === 'true';
+  const badge = document.getElementById('autoReportStatusBadge');
+  if (!badge) return;
+  badge.textContent = isOn ? 'AUTO REPORT: ON' : 'AUTO REPORT: OFF';
+  badge.className = 'pill ' + (isOn ? 'present' : 'absent');
+}
+
+function loadAutoReportFields() {
+  const cfg = db.autoReportConfig || {};
+  const enEl = document.getElementById('autoReportEnabled');
+  const timeEl = document.getElementById('autoReportTime');
+  const emailEl = document.getElementById('autoReportEmail');
+  const scopeEl = document.getElementById('autoReportScope');
+  if (!enEl) return;
+
+  if (document.activeElement !== enEl) enEl.value = String(cfg.enabled === true || cfg.enabled === 'true');
+  if (document.activeElement !== timeEl && cfg.reportTime) timeEl.value = cfg.reportTime;
+  if (document.activeElement !== emailEl && cfg.recipientEmail) emailEl.value = cfg.recipientEmail;
+  if (document.activeElement !== scopeEl && cfg.busId && [...scopeEl.options].some(o => o.value === cfg.busId)) scopeEl.value = cfg.busId;
+  updateAutoBadge();
+}
+
+async function saveAutoReportSettings() {
+  const enabled = document.getElementById('autoReportEnabled').value === 'true';
+  const reportTime = document.getElementById('autoReportTime').value || '09:30';
+  const recipientEmail = document.getElementById('autoReportEmail').value.trim();
+  const busId = document.getElementById('autoReportScope').value || 'all';
+  const webhookUrl = db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
+
+  if (enabled && !recipientEmail) {
+    return alert('Please enter the Recipient Email ID before enabling Auto Report.');
+  }
+
+  db.autoReportConfig = {
+    enabled,
+    reportTime,
+    recipientEmail,
+    busId,
+    webhookUrl,
+    updatedAt: new Date().toISOString()
+  };
+
+  applyHeaderBranding();
+  await persistDB();
+  updateAutoBadge();
+  const fbEl = document.getElementById('autoReportFeedback');
+  fbEl.textContent = 'Saving Daily Auto-Report settings...';
+
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveConfig', config: db.autoReportConfig })
+    });
+    fbEl.textContent = `✅ Daily Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+  } catch (e) {
+    fbEl.textContent = 'Saved in Firestore.';
+  }
+}
+
+async function triggerGenerateReportNow() {
+  const webhookUrl = db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
+  const recipientEmail = document.getElementById('autoReportEmail').value.trim() || db.autoReportConfig?.recipientEmail;
+  const targetDate = document.getElementById('dailyFromDate').value || todayStr();
+  const dailySelectedBus = document.getElementById('dailyBus').value;
+  const busId = dailySelectedBus !== 'all' ? dailySelectedBus : (document.getElementById('autoReportScope').value || 'all');
+
+  if (!recipientEmail) return alert('Please enter the Recipient Email ID.');
+
+  const btn = document.getElementById('btnGenerateNow');
+  const fbEl = document.getElementById('autoReportFeedback');
+  btn.disabled = true;
+  fbEl.textContent = '⏳ Generating Daily Report (Excel + PDF) & sending email...';
+
+  applyHeaderBranding();
+  await persistDB();
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'generateNow',
+        date: targetDate,
+        busId,
+        recipientEmail,
+        config: {
+          enabled: document.getElementById('autoReportEnabled').value === 'true',
+          reportTime: document.getElementById('autoReportTime').value || '09:30',
+          recipientEmail,
+          busId: document.getElementById('autoReportScope').value || 'all',
+          webhookUrl
+        }
+      })
+    });
+    fbEl.textContent = `✅ Daily Report emailed to ${recipientEmail} for ${targetDate} (PDF + Excel attached).`;
+    alert(`Daily Report generated & emailed to ${recipientEmail}!`);
+  } catch (err) {
+    fbEl.textContent = '❌ Failed to reach report service.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function updateMonthlyAutoBadge() {
+  const isOn = document.getElementById('autoMonthlyEnabled')?.value === 'true';
+  const badge = document.getElementById('autoMonthlyStatusBadge');
+  if (!badge) return;
+  badge.textContent = isOn ? 'MONTHLY AUTO REPORT: ON' : 'MONTHLY AUTO REPORT: OFF';
+  badge.className = 'pill ' + (isOn ? 'present' : 'absent');
+}
+
+function loadMonthlyAutoFields() {
+  const cfg = db.monthlyAutoConfig || {};
+  const enEl = document.getElementById('autoMonthlyEnabled');
+  const timeEl = document.getElementById('autoMonthlyTime');
+  const emailEl = document.getElementById('autoMonthlyEmail');
+  const scopeEl = document.getElementById('autoMonthlyScope');
+  if (!enEl) return;
+
+  if (document.activeElement !== enEl) enEl.value = String(cfg.enabled === true || cfg.enabled === 'true');
+  if (document.activeElement !== timeEl && cfg.reportTime) timeEl.value = cfg.reportTime;
+  if (document.activeElement !== emailEl) {
+    emailEl.value = cfg.recipientEmail || db.autoReportConfig?.recipientEmail || '';
+  }
+  if (document.activeElement !== scopeEl && cfg.busId && [...scopeEl.options].some(o => o.value === cfg.busId)) scopeEl.value = cfg.busId;
+  updateMonthlyAutoBadge();
+}
+
+async function saveMonthlyAutoSettings() {
+  const enabled = document.getElementById('autoMonthlyEnabled').value === 'true';
+  const reportTime = document.getElementById('autoMonthlyTime').value || '17:00';
+  const recipientEmail = document.getElementById('autoMonthlyEmail').value.trim();
+  const busId = document.getElementById('autoMonthlyScope').value || 'all';
+  const webhookUrl = db.monthlyAutoConfig?.webhookUrl || db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
+
+  if (enabled && !recipientEmail) {
+    return alert('Please enter the Recipient Email ID before enabling Monthly Auto Report.');
+  }
+
+  db.monthlyAutoConfig = {
+    enabled,
+    reportTime,
+    recipientEmail,
+    busId,
+    webhookUrl,
+    updatedAt: new Date().toISOString()
+  };
+
+  applyHeaderBranding();
+  await persistDB();
+  updateMonthlyAutoBadge();
+  const fbEl = document.getElementById('autoMonthlyFeedback');
+  fbEl.textContent = 'Saving Monthly Auto-Report settings...';
+
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveMonthlyConfig', monthlyConfig: db.monthlyAutoConfig })
+    });
+    fbEl.textContent = `✅ Monthly Auto-Report settings saved! Scheduled time: ${reportTime} (${enabled ? 'Enabled' : 'Disabled'}).`;
+  } catch (e) {
+    fbEl.textContent = 'Saved in Firestore.';
+  }
+}
+
+async function triggerGenerateMonthlyNow() {
+  const webhookUrl = db.monthlyAutoConfig?.webhookUrl || db.autoReportConfig?.webhookUrl || DEFAULT_WEBHOOK_URL;
+  const recipientEmail = document.getElementById('autoMonthlyEmail').value.trim() || db.monthlyAutoConfig?.recipientEmail || db.autoReportConfig?.recipientEmail;
+  const targetMonth = document.getElementById('monthPick').value || monthStr();
+  const selectedBus = document.getElementById('monthlyBus').value;
+  const busId = selectedBus !== 'all' ? selectedBus : (document.getElementById('autoMonthlyScope').value || 'all');
+
+  if (!recipientEmail) return alert('Please enter the Recipient Email ID.');
+
+  const btn = document.getElementById('btnGenerateMonthlyNow');
+  const fbEl = document.getElementById('autoMonthlyFeedback');
+  btn.disabled = true;
+  fbEl.textContent = '⏳ Generating Monthly Percentage Report (Excel + PDF) & sending email...';
+
+  applyHeaderBranding();
+  await persistDB();
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'generateMonthlyNow',
+        month: targetMonth,
+        busId,
+        recipientEmail,
+        monthlyConfig: {
+          enabled: document.getElementById('autoMonthlyEnabled').value === 'true',
+          reportTime: document.getElementById('autoMonthlyTime').value || '17:00',
+          recipientEmail,
+          busId: document.getElementById('autoMonthlyScope').value || 'all',
+          webhookUrl
+        }
+      })
+    });
+    fbEl.textContent = `✅ Monthly Percentage Report emailed to ${recipientEmail} for ${targetMonth} (PDF + Excel attached).`;
+    alert(`Monthly Report (Excel + PDF) generated & emailed to ${recipientEmail}!`);
+  } catch (err) {
+    fbEl.textContent = '❌ Failed to reach report service.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+
+function applyHeaderBranding() {
+  const logoUrl = String(db.headerLogoUrl || db.adminProfile?.headerLogoUrl || 'kitlogo.png').trim() || 'kitlogo.png';
+  const imgEl = document.getElementById('headerLogoImg');
+  const emoEl = document.getElementById('brandEmoji');
+  if (!imgEl || !emoEl) return;
+  imgEl.style.display = 'block';
+  emoEl.style.display = 'none';
+  if (imgEl.getAttribute('src') !== logoUrl) {
+    imgEl.src = logoUrl;
+  }
+}
+
+async function clearAllInchargeHistory() {
+  if (!(db.auditLogs || []).length) return alert('History is already empty.');
+  if (!confirm('Clear ALL Incharge modification history? This cannot be undone.')) return;
+  db.auditLogs = [];
+  applyHeaderBranding();
+  await persistDB();
+  refreshAll(false);
+  alert('🗑️ All Incharge change history cleared.');
+}
+
+function renderAdminControlsTab() {
+  const prof = db.adminProfile || {};
+  const nameEl = document.getElementById('ctrlAdminName');
+  const desigEl = document.getElementById('ctrlAdminDesignation');
+  const emailEl = document.getElementById('ctrlAdminEmail');
+  const unlockDateEl = document.getElementById('unlockDate');
+  const unlockBusEl = document.getElementById('unlockBus');
+
+  if (nameEl && document.activeElement !== nameEl) {
+    nameEl.value = prof.name || session.name || 'Admin / Manager';
+  }
+  if (desigEl && document.activeElement !== desigEl) {
+    desigEl.value = prof.designation || 'Bus Transport Manager';
+  }
+  const logoInp = document.getElementById('ctrlHeaderLogoUrl');
+  if (logoInp && document.activeElement !== logoInp) {
+    logoInp.value = db.headerLogoUrl || prof.headerLogoUrl || '';
+  }
+  if (emailEl && document.activeElement !== emailEl) {
+    emailEl.value = prof.email || session.email || auth.currentUser?.email || '';
+  }
+  if (unlockDateEl && !unlockDateEl.value) {
+    unlockDateEl.value = document.getElementById('dailyFromDate')?.value || todayStr();
+  }
+  if (unlockBusEl) {
+    const prev = unlockBusEl.value;
+    unlockBusEl.innerHTML = '<option value="all">All Buses (Unlock All at Once)</option>' +
+      db.buses.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.routeNo || b.id)})</option>`).join('');
+    if ([...unlockBusEl.options].some(o => o.value === prev)) unlockBusEl.value = prev;
+  }
+}
+
+async function saveAdminProfileControls() {
+  const name = document.getElementById('ctrlAdminName').value.trim();
+  const designation = document.getElementById('ctrlAdminDesignation').value.trim();
+  const email = document.getElementById('ctrlAdminEmail').value.trim();
+  const newPass = document.getElementById('ctrlAdminPassword').value;
+  const confirmPass = document.getElementById('ctrlAdminConfirmPassword').value;
+  const fbEl = document.getElementById('adminCtrlFeedback');
+
+  if (!name || !email) {
+    return alert('Please enter Admin Name and Email ID (Username).');
+  }
+
+  if (newPass || confirmPass) {
+    if (newPass.length < 6) {
+      return alert('Password must be at least 6 characters.');
+    }
+    if (newPass !== confirmPass) {
+      return alert('New Password and Confirm Password do not match.');
+    }
+  }
+
+  const headerLogoUrl = (document.getElementById('ctrlHeaderLogoUrl')?.value || '').trim();
+  db.headerLogoUrl = headerLogoUrl;
+  const prevProf = db.adminProfile || {};
+  db.adminProfile = {
+    headerLogoUrl,
+    name,
+    designation: designation || 'Bus Transport Manager',
+    email,
+    password: newPass ? newPass : (prevProf.password || ''),
+    updatedAt: new Date().toISOString()
+  };
+
+  session.name = name;
+  session.designation = db.adminProfile.designation;
+  session.email = email;
+  sessionStorage.setItem('busSession', JSON.stringify(session));
+  document.getElementById('who').textContent = `${name} • ${db.adminProfile.designation}`;
+
+  const adminUserObj = (db.users || []).find(u => u.role === 'admin');
+  if (adminUserObj) {
+    adminUserObj.name = name;
+    adminUserObj.email = email;
+    if (newPass) adminUserObj.password = newPass;
+  }
+
+  const currUser = auth.currentUser;
+  if (currUser) {
+    try {
+      await fbDb.collection('users').doc(currUser.uid).set({
+        role: 'admin',
+        name,
+        designation: db.adminProfile.designation,
+        email
+      }, { merge: true });
+    } catch (e) {
+      console.warn('Firestore /users update warning:', e);
+    }
+
+    if (email && email !== currUser.email) {
+      try {
+        await currUser.updateEmail(email);
+      } catch (e) {
+        console.warn('Auth updateEmail note:', e.message);
+      }
+    }
+
+    if (newPass) {
+      try {
+        await currUser.updatePassword(newPass);
+      } catch (e) {
+        console.warn('Auth updatePassword note:', e.message);
+      }
+    }
+  }
+
+  applyHeaderBranding();
+  await persistDB();
+  document.getElementById('ctrlAdminPassword').value = '';
+  document.getElementById('ctrlAdminConfirmPassword').value = '';
+  if (fbEl) {
+    fbEl.textContent = `✅ Admin profile & credentials saved (${name} • ${db.adminProfile.designation} • ${email}).`;
+  }
+  alert('Admin details & credentials updated successfully!');
+}
+
+function loadAttendanceWindowFields() {
+  const cfg = db.attendanceWindowConfig || {};
+  const enEl = document.getElementById('attWindowEnforce');
+  if (!enEl) return;
+  if (document.activeElement !== enEl) enEl.value = String(Boolean(cfg.enforceWindow));
+  if (document.activeElement !== document.getElementById('fnStartTime') && cfg.fnStart) document.getElementById('fnStartTime').value = cfg.fnStart;
+  if (document.activeElement !== document.getElementById('fnEndTime') && cfg.fnEnd) document.getElementById('fnEndTime').value = cfg.fnEnd;
+  if (document.activeElement !== document.getElementById('anStartTime') && cfg.anStart) document.getElementById('anStartTime').value = cfg.anStart;
+  if (document.activeElement !== document.getElementById('anEndTime') && cfg.anEnd) document.getElementById('anEndTime').value = cfg.anEnd;
+}
+
+async function saveAttendanceWindowConfig() {
+  db.attendanceWindowConfig = {
+    enforceWindow: document.getElementById('attWindowEnforce').value === 'true',
+    fnStart: document.getElementById('fnStartTime').value || '07:00',
+    fnEnd: document.getElementById('fnEndTime').value || '10:30',
+    anStart: document.getElementById('anStartTime').value || '14:00',
+    anEnd: document.getElementById('anEndTime').value || '18:30',
+    updatedAt: new Date().toISOString()
+  };
+  applyHeaderBranding();
+  await persistDB();
+  alert('✅ Attendance marking time window saved & synced with Bus Incharge panels!');
+}
+
+async function unlockAttendanceSubmission() {
+  const date = document.getElementById('unlockDate')?.value;
+  const busId = document.getElementById('unlockBus')?.value || 'all';
+  const period = document.getElementById('unlockPeriod')?.value || 'ALL';
+  if (!date) return alert('Select Date to unlock.');
+
+  const beforeLen = (db.lockedSubmissions || []).length;
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => {
+    if (x.date !== date) return true;
+    const busMatches = (busId === 'all' || x.busId === busId);
+    const periodMatches = (period === 'ALL' || (x.period || 'FN') === period);
+    return !(busMatches && periodMatches);
+  });
+
+  const unlockedCount = beforeLen - db.lockedSubmissions.length;
+  if (!unlockedCount) {
+    return alert(`No locked attendance found for ${date} (${busId === 'all' ? 'All Buses' : busId}, ${period}).`);
+  }
+
+  applyHeaderBranding();
+  await persistDB();
+  alert(`🔓 Unlocked ${unlockedCount} attendance record(s) for ${date} (${busId === 'all' ? 'All Buses' : 'Selected Bus'}).`);
+}
+
+async function unlockAllBusesForDate() {
+  const date = document.getElementById('unlockDate')?.value;
+  if (!date) return alert('Select Date first.');
+  if (!confirm(`Unlock ALL buses attendance (FN & AN) on ${date}?`)) return;
+
+  const beforeLen = (db.lockedSubmissions || []).length;
+  db.lockedSubmissions = (db.lockedSubmissions || []).filter(x => x.date !== date);
+  const unlockedCount = beforeLen - db.lockedSubmissions.length;
+
+  if (!unlockedCount) {
+    return alert(`No locked attendance records found across any bus on ${date}.`);
+  }
+
+  applyHeaderBranding();
+  await persistDB();
+  alert(`🔓 Unlocked all ${unlockedCount} locked bus attendance records for ${date}!`);
+}
+
+function exportFullSystemBackupJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `KIT_Transports_Backup_${todayStr()}.json`;
+  a.click();
+}
+
+
+function buildStudentRosterRows(busObj, studentsList) {
+  return studentsList.map((s, idx) => ({
+    'S.No': idx + 1,
+    'Student ID': s.id,
+    'Student Name': s.name,
+    'Year': s.year || '-',
+    'Boarding Point': s.stop,
+    'Email ID / Mobile': s.contact || '-',
+    'Bus Number': busObj?.name || s.busId,
+    'Route No': busObj?.routeNo || ''
+  }));
+}
+
+function downloadSingleBusStudentsExcel(busId) {
+  const b = db.buses.find(x => x.id === busId);
+  const busStudents = db.students.filter(s => s.busId === busId);
+  if (!busStudents.length) return alert('No students found in this bus.');
+  const rows = buildStudentRosterRows(b, busStudents);
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  const sheetName = (b?.name || busId).replace(/[\/?*[\]:]/g, '').slice(0, 28) || 'Students';
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, `KIT_Students_${(b?.routeNo || b?.name || busId).replace(/[^A-Za-z0-9_-]/g, '_')}.xlsx`);
+}
+
+function downloadAdminStudentReportExcel() {
+  const filterBus = document.getElementById('stuReportBusFilter')?.value || 'all';
+  if (filterBus !== 'all') {
+    return downloadSingleBusStudentsExcel(filterBus);
+  }
+  if (!db.students.length) return alert('No students registered across buses.');
+
+  const wb = XLSX.utils.book_new();
+  const allRows = [];
+  db.buses.forEach(b => {
+    const bStudents = db.students.filter(s => s.busId === b.id);
+    if (!bStudents.length) return;
+    const rows = buildStudentRosterRows(b, bStudents);
+    rows.forEach(r => allRows.push({ 'Bus Route': b.route || '-', ...r }));
+    const wsBus = XLSX.utils.json_to_sheet(rows);
+    const shName = (b.name || b.id).replace(/[\/?*[\]:]/g, '').slice(0, 28) || 'Bus';
+    XLSX.utils.book_append_sheet(wb, wsBus, shName);
+  });
+
+  const wsAll = XLSX.utils.json_to_sheet(allRows);
+  XLSX.utils.book_append_sheet(wb, wsAll, 'All_Buses_Students');
+  XLSX.writeFile(wb, `KIT_All_Buses_Students_Report_${todayStr()}.xlsx`);
+}
+
+
+const MONTH_NAMES_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function formatRegisterMonthTitle(monthVal) {
+  const [yStr, mStr] = String(monthVal || monthStr()).split('-');
+  const yNum = parseInt(yStr, 10) || new Date().getFullYear();
+  const mIdx = (parseInt(mStr, 10) || 1) - 1;
+  const mName = MONTH_NAMES_FULL[mIdx] || monthVal;
+  return { mName, yNum, label: `${mName} ${yNum}` };
+}
+
+function buildKangeyamRegisterHTML(busObj, monthVal, studentsList, dayDates) {
+  const { mName, yNum } = formatRegisterMonthTitle(monthVal);
+  const routeNoDisp = busObj?.routeNo || busObj?.id || '-';
+  const busNameDisp = busObj?.name || '-';
+  const inchargeDisp = busObj?.incharge || '-';
+
+  let totalPresentAll = 0;
+  let totalAbsentAll = 0;
+  let totalFnPAll = 0;
+  let totalFnAAll = 0;
+  let totalAnPAll = 0;
+  let totalAnAAll = 0;
+  let totalWorkingEntries = 0;
+
+  const colStats = dayDates.map(d => {
+    const hol = isHoliday(d);
+    if (hol) {
+      return {
+        fn: { p: 'H', a: 'H', hasEntries: false, isHoliday: true },
+        an: { p: 'H', a: 'H', hasEntries: false, isHoliday: true }
+      };
+    }
+    let fnP = 0, fnA = 0, fnHas = false;
+    let anP = 0, anA = 0, anHas = false;
+    studentsList.forEach(s => {
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === busObj.id && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === busObj.id && (x.period || 'FN') === 'AN');
+      if (fnRec) {
+        fnHas = true;
+        if (fnRec.status === 'Present') fnP++; else if (fnRec.status === 'Absent') fnA++;
+      }
+      if (anRec) {
+        anHas = true;
+        if (anRec.status === 'Present') anP++; else if (anRec.status === 'Absent') anA++;
+      }
+    });
+    return {
+      fn: { p: fnP, a: fnA, hasEntries: fnHas, isHoliday: false },
+      an: { p: anP, a: anA, hasEntries: anHas, isHoliday: false }
+    };
+  });
+
+  const dayTopHeaders = dayDates.map((_, i) => `<th colspan="2">${i + 1}</th>`).join('');
+  const daySubHeaders = dayDates.map(() => `<th>M</th><th>E</th>`).join('');
+
+  const studentRows = studentsList.map((s, idx) => {
+    let stuP = 0, stuA = 0;
+    const cells = dayDates.map(d => {
+      if (isHoliday(d)) {
+        return `<td class="matrix-cell m-h">H</td><td class="matrix-cell m-h">H</td>`;
+      }
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === busObj.id && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === busObj.id && (x.period || 'FN') === 'AN');
+
+      let mCell = `<td class="muted">-</td>`;
+      if (fnRec?.status === 'Present') {
+        stuP++; totalFnPAll++; totalPresentAll++; totalWorkingEntries++;
+        mCell = `<td class="matrix-cell m-p">P</td>`;
+      } else if (fnRec?.status === 'Absent') {
+        stuA++; totalFnAAll++; totalAbsentAll++; totalWorkingEntries++;
+        mCell = `<td class="matrix-cell m-a">A</td>`;
+      }
+
+      let eCell = `<td class="muted">-</td>`;
+      if (anRec?.status === 'Present') {
+        stuP++; totalAnPAll++; totalPresentAll++; totalWorkingEntries++;
+        eCell = `<td class="matrix-cell m-p">P</td>`;
+      } else if (anRec?.status === 'Absent') {
+        stuA++; totalAnAAll++; totalAbsentAll++; totalWorkingEntries++;
+        eCell = `<td class="matrix-cell m-a">A</td>`;
+      }
+
+      return mCell + eCell;
+    }).join('');
+
+    const marked = stuP + stuA;
+    const pPct = marked ? ((stuP / marked) * 100).toFixed(1) + '%' : '0.0%';
+    const aPct = marked ? ((stuA / marked) * 100).toFixed(1) + '%' : '0.0%';
+
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td class="left"><b>${esc(s.name)}</b> <span class="muted">(${esc(s.id)})</span></td>
+      <td>${esc(s.year || '-')}</td>
+      <td>${esc(s.dept || s.department || '-')}</td>
+      <td class="left">${esc(s.stop)}</td>
+      ${cells}
+      <td><b>${stuP}</b></td>
+      <td><b>${stuA}</b></td>
+      <td><span class="pill present">${pPct}</span></td>
+      <td><span class="pill absent">${aPct}</span></td>
+    </tr>`;
+  }).join('');
+
+  const strengthCells = dayDates.map(() => `<td>${studentsList.length}</td><td>${studentsList.length}</td>`).join('');
+  const presentColCells = colStats.map(cs => {
+    const mC = cs.fn.isHoliday ? `<td class="m-h">H</td>` : (cs.fn.hasEntries ? `<td class="m-p">${cs.fn.p}</td>` : `<td>-</td>`);
+    const eC = cs.an.isHoliday ? `<td class="m-h">H</td>` : (cs.an.hasEntries ? `<td class="m-p">${cs.an.p}</td>` : `<td>-</td>`);
+    return mC + eC;
+  }).join('');
+  const absentColCells = colStats.map(cs => {
+    const mC = cs.fn.isHoliday ? `<td class="m-h">H</td>` : (cs.fn.hasEntries ? `<td class="m-a">${cs.fn.a}</td>` : `<td>-</td>`);
+    const eC = cs.an.isHoliday ? `<td class="m-h">H</td>` : (cs.an.hasEntries ? `<td class="m-a">${cs.an.a}</td>` : `<td>-</td>`);
+    return mC + eC;
+  }).join('');
+  const inchargeSignCells = dayDates.map(() => `<td>&nbsp;</td><td>&nbsp;</td>`).join('');
+  const tmSignCells = dayDates.map(() => `<td>&nbsp;</td><td>&nbsp;</td>`).join('');
+  const prinSignCells = dayDates.map(() => `<td>&nbsp;</td><td>&nbsp;</td>`).join('');
+
+  const overallPPct = totalWorkingEntries ? ((totalPresentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
+  const overallAPct = totalWorkingEntries ? ((totalAbsentAll / totalWorkingEntries) * 100).toFixed(1) + '%' : '0.0%';
+  const extraCols = (dayDates.length * 2) + 4;
+
+  return `
+    <div class="reg-sheet-box">
+      <div class="reg-top-banner">
+        <div>
+          <h3 class="reg-inst-title">Kangeyam Institutions, Nathakadaiyur, Kangeyam, Tiruppur.</h3>
+          <div class="reg-inst-sub">Monthly Attendance Register • Bus: <b>${esc(busNameDisp)}</b></div>
+        </div>
+        <img src="kitlogo.png" alt="KIT Logo" style="height:44px;width:auto;object-fit:contain;" onerror="this.style.display='none'">
+      </div>
+      <div class="reg-meta-strip">
+        <div>Bus Route No. <u>&nbsp;${esc(routeNoDisp)}&nbsp;</u></div>
+        <div>Register of Attendance for the Month of <u>&nbsp;${esc(mName)}&nbsp;</u> 20<u>&nbsp;${esc(String(yNum).slice(-2))}&nbsp;</u></div>
+        <div>Overall Present: <b>${overallPPct}</b> | Absent: <b>${overallAPct}</b></div>
+      </div>
+      <div class="table-wrap">
+        <table class="reg-table">
+          <thead>
+            <tr>
+              <th rowspan="2">S.No</th>
+              <th rowspan="2" class="left">NAME OF THE STUDENT</th>
+              <th rowspan="2">YEAR</th>
+              <th rowspan="2">DEPT</th>
+              <th rowspan="2" class="left">STAGE NAME</th>
+              ${dayTopHeaders}
+              <th rowspan="2">TOTAL PRESENT</th>
+              <th rowspan="2">TOTAL ABSENT</th>
+              <th rowspan="2">PRESENT %</th>
+              <th rowspan="2">ABSENT %</th>
+            </tr>
+            <tr>
+              ${daySubHeaders}
+            </tr>
+          </thead>
+          <tbody>
+            ${studentRows || `<tr><td colspan="${5 + extraCols}" class="empty">No students registered in this bus.</td></tr>`}
+            <tr class="reg-foot-row">
+              <td colspan="5" class="left">TOTAL STRENGTH</td>
+              ${strengthCells}
+              <td>${studentsList.length}</td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+            </tr>
+            <tr class="reg-foot-row">
+              <td colspan="5" class="left">TOTAL PRESENT (M: ${totalFnPAll} | E: ${totalAnPAll})</td>
+              ${presentColCells}
+              <td>${totalPresentAll}</td>
+              <td>-</td>
+              <td>${overallPPct}</td>
+              <td>-</td>
+            </tr>
+            <tr class="reg-foot-row">
+              <td colspan="5" class="left">TOTAL ABSENT (M: ${totalFnAAll} | E: ${totalAnAAll})</td>
+              ${absentColCells}
+              <td>-</td>
+              <td>${totalAbsentAll}</td>
+              <td>-</td>
+              <td>${overallAPct}</td>
+            </tr>
+            <tr class="reg-foot-row">
+              <td colspan="5" class="left">BUS INCHARGE (Attendance by)</td>
+              ${inchargeSignCells}
+              <td colspan="4">&nbsp;</td>
+            </tr>
+            <tr class="reg-foot-row">
+              <td colspan="5" class="left">TRANSPORT MANAGER</td>
+              ${tmSignCells}
+              <td colspan="4">&nbsp;</td>
+            </tr>
+            <tr class="reg-foot-row">
+              <td colspan="5" class="left">PRINCIPAL</td>
+              ${prinSignCells}
+              <td colspan="4">&nbsp;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function exportRegisterSingleSheetExcel(busObj, monthVal, studentsList, dayDates) {
+  const { mName, yNum } = formatRegisterMonthTitle(monthVal);
+  const routeNoDisp = busObj?.routeNo || busObj?.id || '-';
+  const busNameDisp = busObj?.name || '-';
+  const inchargeDisp = busObj?.incharge || '-';
+
+  const aoa = [];
+  aoa.push(['Kangeyam Institutions, Nathakadaiyur, Kangeyam, Tiruppur.']);
+  aoa.push([`Bus Route No.: ${routeNoDisp} (${busNameDisp})    |    Register of Attendance for the Month of ${mName} ${yNum}`]);
+  aoa.push([]);
+
+  const rowHdr1 = ['S.No', 'NAME OF THE STUDENT', 'YEAR', 'DEPT', 'STAGE NAME'];
+  const rowHdr2 = ['', '', '', '', ''];
+  dayDates.forEach((_, idx) => {
+    rowHdr1.push(`Day ${idx + 1}`, '');
+    rowHdr2.push('M', 'E');
+  });
+  rowHdr1.push('TOTAL PRESENT', 'TOTAL ABSENT', 'PRESENT %', 'ABSENT %');
+  rowHdr2.push('', '', '', '');
+  aoa.push(rowHdr1, rowHdr2);
+
+  let totalPresentAll = 0, totalAbsentAll = 0, totalWorkingEntries = 0;
+  const colP = dayDates.map(() => [0, 0]);
+  const colA = dayDates.map(() => [0, 0]);
+
+  studentsList.forEach((s, i) => {
+    let stuP = 0, stuA = 0;
+    const r = [i + 1, s.name, s.year || '-', s.dept || s.department || '-', s.stop];
+    dayDates.forEach((d, dIdx) => {
+      const hol = isHoliday(d);
+      if (hol) {
+        r.push('H', 'H');
+        return;
+      }
+      const fnRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === busObj.id && (x.period || 'FN') === 'FN');
+      const anRec = db.studentAttendance.find(x => x.studentId === s.id && x.date === d && x.busId === busObj.id && (x.period || 'FN') === 'AN');
+      if (fnRec?.status === 'Present') { r.push('P'); stuP++; totalPresentAll++; totalWorkingEntries++; colP[dIdx][0]++; }
+      else if (fnRec?.status === 'Absent') { r.push('A'); stuA++; totalAbsentAll++; totalWorkingEntries++; colA[dIdx][0]++; }
+      else r.push('-');
+
+      if (anRec?.status === 'Present') { r.push('P'); stuP++; totalPresentAll++; totalWorkingEntries++; colP[dIdx][1]++; }
+      else if (anRec?.status === 'Absent') { r.push('A'); stuA++; totalAbsentAll++; totalWorkingEntries++; colA[dIdx][1]++; }
+      else r.push('-');
+    });
+    const marked = stuP + stuA;
+    r.push(stuP, stuA, (marked ? ((stuP / marked) * 100).toFixed(1) : '0.0') + '%', (marked ? ((stuA / marked) * 100).toFixed(1) : '0.0') + '%');
+    aoa.push(r);
+  });
+
+  const strRow = ['TOTAL STRENGTH', '', '', '', ''];
+  const pRow = ['TOTAL PRESENT', '', '', '', ''];
+  const aRow = ['TOTAL ABSENT', '', '', '', ''];
+  const incRow = ['BUS INCHARGE (Attendance by)', '', '', '', ''];
+  const tmRow = ['TRANSPORT MANAGER', '', '', '', ''];
+  const prRow = ['PRINCIPAL', '', '', '', ''];
+
+  dayDates.forEach((_, dIdx) => {
+    strRow.push(studentsList.length, studentsList.length);
+    pRow.push(colP[dIdx][0], colP[dIdx][1]);
+    aRow.push(colA[dIdx][0], colA[dIdx][1]);
+    incRow.push('', '');
+    tmRow.push('', '');
+    prRow.push('', '');
+  });
+
+  const ovPPct = (totalWorkingEntries ? ((totalPresentAll / totalWorkingEntries) * 100).toFixed(1) : '0.0') + '%';
+  const ovAPct = (totalWorkingEntries ? ((totalAbsentAll / totalWorkingEntries) * 100).toFixed(1) : '0.0') + '%';
+  strRow.push(studentsList.length, '', '', '');
+  pRow.push(totalPresentAll, '', ovPPct, '');
+  aRow.push('', totalAbsentAll, '', ovAPct);
+  incRow.push('', '', '', '');
+  tmRow.push('', '', '', '');
+  prRow.push('', '', '', '');
+
+  aoa.push(strRow, pRow, aRow, incRow, tmRow, prRow);
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 1 };
+  ws['!sheetPr'] = { pageSetUpPr: { fitToPage: true } };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Monthly_Register');
+  XLSX.writeFile(wb, `KIT_Monthly_Register_${routeNoDisp}_${monthVal}.xlsx`);
+}
+
+
+async function viewAdminBusMonthlyRegister(busId) {
+  try {
+    const snap = await fbDb.collection('system').doc('transportData').get();
+    if (snap.exists) {
+      db = snap.data();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+  } catch (e) {}
+  const sel = document.getElementById('monthlyBus');
+  if (sel) sel.value = busId;
+  renderMonthly();
+  document.getElementById('monthlyReportArea')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+initData();
+</script>
 </body>
 </html>
